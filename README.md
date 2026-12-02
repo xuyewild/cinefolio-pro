@@ -7,3 +7,11 @@
 - 官方爱发电主页：[https://ifdian.net/a/cinefoliopro](https://ifdian.net/a/cinefoliopro)
 - 标准版 ¥59（含 10 套主题 + 本地编辑器 + 教程）：[https://ifdian.net/item/7130b152ee3711f1aa8f52540025c377](https://ifdian.net/item/7130b152ee3711f1aa8f52540025c377)
 - 省心代部署版 ¥129：[https://ifdian.net/item/8ed447aaee3711f1886652540025c377](https://ifdian.net/item/8ed447aaee3711f1886652540025c377)
+
+## Wild Digital Studio 全系列产品矩阵
+
+- **StarWish 2027**（圣诞 × 跨年 6 合 1 3D 互动礼物网页生成器）：[https://xuyewild.github.io/starwish-2027/](https://xuyewild.github.io/starwish-2027/)
+- **DeckBlast Pro**（5 套发布会级动效动态网页 PPT 系统）：[https://xuyewild.github.io/deckblast-pro/](https://xuyewild.github.io/deckblast-pro/)
+- **ShotDeck Studio**（AI 导演分镜表 × 24 FPS 动态故事板 × 多模型提示词编译器）：[https://xuyewild.github.io/shotdeck-studio/](https://xuyewild.github.io/shotdeck-studio/)
+- **官方主页与全套选购入口（爱发电）**：[https://ifdian.net/a/cinefoliopro](https://ifdian.net/a/cinefoliopro)
+
