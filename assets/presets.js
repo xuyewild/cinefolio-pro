@@ -11,10 +11,48 @@
   });
   const skill = (groupZh, groupEn, items) => ({ groupZh, groupEn, items });
 
-  function cover(background, artwork) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"><rect width="960" height="540" fill="${background}"/>${artwork}</svg>`;
+  function cover(background, artwork, width = 960, height = 540) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${background}"/>${artwork}</svg>`;
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
+
+  const portraits = {
+    director: cover("#23252a", `
+      <defs><radialGradient id="amber"><stop stop-color="#d79a63"/><stop offset="1" stop-color="#49343b"/></radialGradient><linearGradient id="skin"><stop stop-color="#9a554d"/><stop offset="1" stop-color="#f4bd86"/></linearGradient><pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 4 0" stroke="#fff" opacity=".13"/></pattern></defs>
+      <circle cx="162" cy="123" r="99" fill="url(#amber)"/><circle cx="162" cy="123" r="111" fill="none" stroke="#a38262" stroke-width=".7"/>
+      <path d="M0 286 44 241l72-29 18-41 55-15 17 56 68 30 46 45v33H0Z" fill="#171c26"/><path d="M116 210 167 257l39-45 35 19-55 89h-35l-63-91Z" fill="#333b46"/>
+      <path d="M133 162c-9-35 1-77 27-85 53-18 75 19 68 51l-8 14 13 18-15 9-2 21-11 13-30 4-31-30-10 18-12-14Z" fill="url(#skin)"/>
+      <path d="M121 172c-17-31-5-67 9-84 16-19 59-29 85-9l16 22-24-7 8 22-31-15-8 25-20 6-12 32-10-15Z" fill="#211a24"/>
+      <path d="m195 139 22-5m-16 7 11 1m-9 38 13-3m-69 87 21 55m21-58-9 58" fill="none" stroke="#452b38" stroke-width="3"/>
+      <path d="M21 49V21h28m222 0h28v28M21 271v28h28m222 0h28v-28" fill="none" stroke="#c7a879" opacity=".72"/><path d="M0 0h320v320H0z" fill="url(#lines)" opacity=".5"/>`, 320, 320),
+    engineer: cover("#152342", `
+      <defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#d1ecff"/><stop offset=".52" stop-color="#839bff"/><stop offset="1" stop-color="#6ae6d7"/></linearGradient><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h16v16" fill="none" stroke="#8aaaff" opacity=".18"/></pattern></defs>
+      <rect width="320" height="320" fill="url(#grid)"/><circle cx="160" cy="160" r="116" fill="#263764" stroke="#80a1e9"/>
+      <g fill="none" stroke="#8da6db"><path d="M160 37v246M37 160h246M75 75l170 170M245 75 75 245"/><circle cx="160" cy="160" r="99"/></g>
+      <path d="m160 75 80 45v80l-80 45-80-45v-80Z" fill="#5e74ba"/><path d="m160 75 80 45-80 45-80-45Z" fill="url(#metal)"/><path d="M160 165v80l80-45v-80Z" fill="#354c88"/><path d="m160 101 34 19-34 19-34-19Z" fill="#1f2b54" stroke="#cfe7ff" stroke-width="2"/>
+      <path d="M100 146v43l42 24m35 3 42-24v-37" fill="none" stroke="#c2e0ff" stroke-width="2"/><g fill="#b9f9eb"><circle cx="160" cy="38" r="5"/><circle cx="282" cy="160" r="5"/><circle cx="39" cy="160" r="3"/><circle cx="100" cy="146" r="4"/><circle cx="219" cy="155" r="4"/></g>`, 320, 320),
+    designer: cover("#e0d9c7", `
+      <defs><pattern id="paper" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#4c3c2b" opacity=".4"/></pattern></defs>
+      <rect x="20" y="20" width="280" height="280" fill="#eee8d8" stroke="#3b433d"/><path d="M20 90h280M20 230h280M90 20v280M230 20v280" stroke="#4d594e" opacity=".7"/>
+      <circle cx="159" cy="160" r="112" fill="#bd4e36"/><path d="M159 48A112 112 0 0 1 271 160H159Z" fill="#273d36"/>
+      <path d="M51 225c26-34 72-38 79-63-24-29-17-79 13-91 43-17 75 14 70 47-2 12-10 19 2 30l11 11-17 5-6 24-34 1-5 29 69 23 20 30H55Z" fill="#202a28"/>
+      <path d="M149 143c-8-7-14 2-8 12l13 7m12 56-28 22 21 30m13-136 24-5m-3 7h7" fill="none" stroke="#cfb894" stroke-width="3"/>
+      <rect width="320" height="320" fill="url(#paper)" opacity=".5"/>`, 320, 320),
+    creator: cover("#291b54", `
+      <defs><linearGradient id="glow" x2="1" y2="1"><stop stop-color="#ffceb3"/><stop offset=".5" stop-color="#ef77a6"/><stop offset="1" stop-color="#7468ed"/></linearGradient></defs>
+      <path d="M0 243C91 58 132 280 320 70v250H0Z" fill="#6b51bc"/><circle cx="160" cy="153" r="103" fill="url(#glow)"/>
+      <path d="M64 293c2-43 22-66 60-73l13-26-1-33-20-40 18-36 56-10 37 28 5 38-22 39-4 36c39 7 64 35 67 77Z" fill="#292344"/>
+      <path d="M135 140c0-35 16-53 51-46 26 5 39 28 36 52l-16 42-27 20-33-16-13-23Z" fill="#ffc392"/>
+      <path d="M128 164c-26-24-30-59-8-79 26-24 83-23 110 13 21 28 10 78-4 97l-27 8 12-34 4-40c-34 13-54 1-67-10l-8 33-1 24Z" fill="#352446"/>
+      <path d="M148 146q13-7 25 0m19 0q11-7 20 0m-34 35q9 7 18-2" fill="none" stroke="#653847" stroke-width="3"/><path d="m121 223 47 34 41-39 24 7 22 68H83l16-55Z" fill="#db566f"/>
+      <path d="M52 91v25m-13-13h26m195 112v24m-12-12h24m-9-154v31m-15-16h30" stroke="#ffe5ba" stroke-width="2"/>`, 320, 320),
+    studio: cover("#f4da6f", `
+      <defs><pattern id="weave" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 13 13 0" stroke="#574017" opacity=".15"/></pattern></defs>
+      <path d="M0 0h320v320H0z" fill="url(#weave)"/><circle cx="160" cy="160" r="121" fill="#222b27"/><circle cx="160" cy="160" r="104" fill="none" stroke="#f8e6ab" stroke-dasharray="2 5"/>
+      <path d="m160 73 87 87-87 87-87-87Z" fill="#df6e4a"/><path d="m160 73 46 87-46 87-46-87Z" fill="#f4d982"/><path d="m73 160 87-38 87 38-87 38Z" fill="#8da88f"/>
+      <path d="m160 105 17 38 38 17-38 17-17 38-17-38-38-17 38-17Z" fill="#222b27"/><circle cx="160" cy="160" r="9" fill="#fef1be"/>
+      <path d="M160 24v29m0 214v29M24 160h29m214 0h29" stroke="#343931"/>`, 320, 320),
+  };
 
   const artwork = {
     "offshore": cover("#101821", `
@@ -85,6 +123,51 @@
       <rect x="92" y="62" width="776" height="416" fill="#e8eddf" stroke="#23383d"/><rect x="112" y="82" width="736" height="376" fill="url(#map)"/>
       <path d="M188 426q-41-70 52-143t11-166m17 324q-46-70 47-134t18-192m15 327q-48-57 50-121t14-205m43 323q-30-67 55-113t27-216m23 328q-17-69 63-115t26-214" fill="none" stroke="#5c8290" stroke-width="2" opacity=".68"/>
       <path d="m194 360 104-32 65-92 131 38 115-86 152-23" fill="none" stroke="#9d3b30" stroke-width="3"/><g fill="#9d3b30" stroke="#e8eddf" stroke-width="2"><circle cx="194" cy="360" r="8"/><circle cx="298" cy="328" r="8"/><circle cx="363" cy="236" r="8"/><circle cx="494" cy="274" r="8"/><circle cx="609" cy="188" r="8"/><circle cx="761" cy="165" r="8"/></g><path d="M717 402h93m-57 14h57" stroke="#23383d"/>`),
+    "field-notes": cover("#272152", `
+      <defs><linearGradient id="sky" y2="1"><stop stop-color="#b38cf5"/><stop offset="1" stop-color="#f6aac4"/></linearGradient><pattern id="dot" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#fff" opacity=".35"/></pattern></defs>
+      <rect width="960" height="540" fill="url(#dot)"/><path d="M556 0h404v540H619L468 379Z" fill="url(#sky)"/>
+      <path d="M515 477c88-168 172-285 445-269v332H542Z" fill="#624cab"/><path d="M555 540 960 255m-340 285 340-219m-205 219 205-157" stroke="#dfa7ec" opacity=".5"/>
+      <circle cx="733" cy="181" r="95" fill="#f9ca9d"/><path d="m744 94-88 87h67l-13 87 99-109h-63l13-65Z" fill="#7044ab"/>
+      <g font-family="sans-serif" fill="#f7e8ff"><text x="77" y="116" font-size="17" letter-spacing="5">FIELD NOTES / VOL. 12</text><text x="72" y="236" font-size="90" font-weight="800">Tiny tools.</text><text x="72" y="327" font-size="87" font-weight="800">Real work.</text><text x="78" y="445" font-size="18" letter-spacing="2">A PRACTICAL AI NEWSLETTER</text></g>`),
+    "prompt-cards": cover("#eac69a", `
+      <defs><filter id="shadow"><feDropShadow dx="5" dy="15" stdDeviation="14" flood-color="#6c3f40" flood-opacity=".36"/></filter><pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M0 0h42v42" fill="none" stroke="#754850" opacity=".2"/></pattern></defs>
+      <rect width="960" height="540" fill="url(#grid)"/>
+      <g transform="translate(229 83) rotate(-13 130 172)" filter="url(#shadow)"><rect width="270" height="373" rx="20" fill="#243c3f"/><circle cx="135" cy="195" r="88" fill="none" stroke="#eaaa7a"/><circle cx="135" cy="195" r="68" fill="none" stroke="#eaaa7a"/><path d="M47 195h176m-88-88v176" stroke="#eaaa7a"/><text x="24" y="46" fill="#f4e0a9" font-family="monospace" font-size="23">01 / FRAME</text></g>
+      <g transform="translate(467 76) rotate(11 130 178)" filter="url(#shadow)"><rect width="270" height="373" rx="20" fill="#eee6cf"/><path d="M24 74h222v225H24z" fill="#c55145"/><path d="M44 272V107h182v165zM62 237h146m-126-45h106m-77-44h48" fill="none" stroke="#f9dfbb" stroke-width="3"/><circle cx="135" cy="191" r="62" fill="none" stroke="#f9dfbb"/><text x="24" y="47" fill="#4e3435" font-family="monospace" font-size="23">02 / CRITIQUE</text><text x="24" y="339" fill="#4e3435" font-family="monospace" font-size="17">PROMPT DECK</text></g>`),
+    "workflow-live": cover("#182d30", `
+      <defs><linearGradient id="screen" x2="1" y2="1"><stop stop-color="#172c33"/><stop offset="1" stop-color="#0c191f"/></linearGradient><pattern id="floor" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 0h34v34" fill="none" stroke="#799e96" opacity=".18"/></pattern></defs>
+      <rect width="960" height="540" fill="url(#floor)"/><rect x="92" y="68" width="776" height="404" rx="11" fill="#bd8359"/><rect x="108" y="84" width="744" height="372" rx="5" fill="url(#screen)"/>
+      <g fill="#d9eee1" font-family="monospace"><text x="139" y="134" font-size="19">WORKFLOW LIVE / SESSION 04</text><text x="157" y="238" font-size="22">READ</text><text x="401" y="238" font-size="22">REVIEW</text><text x="663" y="238" font-size="22">RELEASE</text><text x="139" y="408" font-size="15">STREAMING · OPEN CAPTIONS</text></g>
+      <g stroke="#8bd6bb" fill="none"><rect x="139" y="191" width="153" height="85" rx="8"/><rect x="382" y="191" width="172" height="85" rx="8"/><rect x="645" y="191" width="177" height="85" rx="8"/><path d="M292 231h90m-15-7 15 7-15 7m187-7h91m-15-7 15 7-15 7M139 334h683"/></g><circle cx="807" cy="126" r="9" fill="#f58166"/><path d="M145 334h382" stroke="#f58166" stroke-width="5"/>`),
+    "small-launch": cover("#dce8a7", `
+      <defs><pattern id="lines" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32 32 0" stroke="#496343" opacity=".13"/></pattern></defs>
+      <rect width="960" height="540" fill="url(#lines)"/><circle cx="753" cy="298" r="170" fill="#edf2c9" stroke="#466452"/>
+      <g transform="translate(95 105)"><path d="M0 0h490v320H0z" fill="#f6f3db" stroke="#354b3e"/><path d="M0 52h490M0 116h490m-158 0v204" stroke="#354b3e"/><text x="30" y="34" font-family="monospace" font-size="19" fill="#344942">SMALL LAUNCH / WORKBOOK</text><text x="30" y="95" font-family="Georgia" font-size="33" fill="#344942">From idea to first order.</text><g fill="none" stroke="#577665" stroke-width="2"><path d="M35 159h23v23H35zm0 49h23v23H35zm0 49h23v23H35zM72 170h195M72 219h148M72 269h173m95-87 28 26 59-55m-85 117h83"/></g></g>
+      <path d="m672 346 142-172 33 188-62-33-37 48-8-62Z" fill="#eb765c" stroke="#552e35" stroke-width="2"/><path d="m740 315 74-141-29 155" fill="none" stroke="#552e35" stroke-width="2"/>`),
+    "frameflow": cover("#202723", `
+      <defs><pattern id="dot" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c0c1a3" opacity=".3"/></pattern><linearGradient id="film" x2="1" y2="1"><stop stop-color="#e2a45e"/><stop offset="1" stop-color="#632d3f"/></linearGradient></defs>
+      <rect width="960" height="540" fill="url(#dot)"/><rect x="90" y="61" width="780" height="418" rx="16" fill="#121714" stroke="#889485"/>
+      <path d="M91 113h778M289 114v364" stroke="#535e56"/><path d="M118 143h145v42H118zM118 206h145v42H118zM118 269h145v42H118z" fill="#2a3732"/>
+      <rect x="318" y="141" width="523" height="224" rx="9" fill="url(#film)"/><circle cx="694" cy="222" r="45" fill="#fcd08a"/><path d="M318 332 436 255l117 52 85-34 74 28 50-39 79 43v60H318Z" fill="#4f3038"/><path d="m318 351 142-54 109 42 114-55 158 57v24H318Z" fill="#242829"/>
+      <path d="M318 398h511m-511 27h511m-511 25h511" stroke="#52574d"/><path d="M321 398h168m12 0h79m6 0h217M345 425h160m20 0h241" stroke="#bba274" stroke-width="8"/><path d="M619 384v79" stroke="#faad78" stroke-width="2"/>
+      <text x="119" y="93" font-family="monospace" font-size="19" fill="#e4e9cc">FRAMEFLOW / EDIT DAILIES</text>`),
+    "paper-bridge": cover("#abc0d7", `
+      <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#cfdfef"/><stop offset="1" stop-color="#718aab"/></linearGradient><filter id="s"><feDropShadow dx="1" dy="12" stdDeviation="15" flood-color="#333c58" flood-opacity=".35"/></filter></defs>
+      <rect width="960" height="540" fill="url(#g)"/><circle cx="732" cy="297" r="187" fill="none" stroke="#dfedf9"/><circle cx="732" cy="297" r="157" fill="none" stroke="#dfedf9"/>
+      <g transform="translate(158 89) rotate(-8 200 180)" filter="url(#s)"><path d="M0 0h306l66 66v276H0Z" fill="#f3eddf"/><path d="M306 0v66h66" fill="#d8c9b1"/><path d="M35 91h258m-258 37h194m-194 62h273m-273 32h273m-273 32h235m-235 32h159" stroke="#738396" stroke-width="4"/><path d="M33 171h277v99H33z" fill="none" stroke="#e38264" stroke-width="2"/><text x="35" y="62" font-family="monospace" font-size="23" fill="#35465f">SOURCE RECORD</text></g>
+      <g transform="translate(562 177) rotate(8 128 110)" filter="url(#s)"><rect width="263" height="231" rx="13" fill="#273957"/><path d="M22 56h219m-219 40h219m-219 40h219m-219 40h219m-80-120v120" stroke="#8daace" fill="none"/><path d="m180 118 9 9 19-20m-28 52 9 9 19-20" stroke="#f1ab7a" stroke-width="3" fill="none"/><text x="25" y="37" font-family="monospace" font-size="17" fill="#e1eaf7">VERIFIED FIELDS</text></g>`),
+    "lobby-light": cover("#392740", `
+      <defs><linearGradient id="hall" x2="0" y2="1"><stop stop-color="#251d3c"/><stop offset="1" stop-color="#814e59"/></linearGradient><radialGradient id="flare"><stop stop-color="#ffd383"/><stop offset="1" stop-color="#ffd383" stop-opacity="0"/></radialGradient></defs>
+      <rect width="960" height="540" fill="url(#hall)"/><ellipse cx="496" cy="293" rx="380" ry="223" fill="url(#flare)" opacity=".65"/>
+      <path d="M0 0 394 182v154L0 540Zm960 0L566 182v154l394 204Z" fill="#2a243d"/><g fill="none" stroke="#a16d74" opacity=".62"><path d="M0 97 394 220M0 240l394 26M0 419l394-111M960 97 566 220m394 20-394 26m394 153L566 308M158 540l290-212m359 212L514 327m-264 98h462M145 500h670"/></g>
+      <path d="M392 180h176v158H392z" fill="#f7af72"/><path d="m410 306 52-85 41 58 25-28 26 56Z" fill="#a75462"/><circle cx="522" cy="224" r="20" fill="#ffe2ac"/>
+      <g fill="#211e33"><path d="M344 540v-103q8-31 42-21 16 7 18 25v99m134 0v-117q11-27 36-21 20 7 24 30v108"/><circle cx="375" cy="392" r="27"/><circle cx="568" cy="377" r="24"/></g>`),
+    "handoff-grid": cover("#d8e3cb", `
+      <defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 0h28v28" fill="none" stroke="#537257" opacity=".24"/></pattern></defs>
+      <rect width="960" height="540" fill="url(#grid)"/><rect x="83" y="72" width="794" height="396" rx="15" fill="#eaf0d9" stroke="#416354"/><path d="M83 137h794m-542 0v331m270-331v331" stroke="#74937e"/>
+      <g font-family="monospace" fill="#284d43"><text x="113" y="112" font-size="22">HANDOFF GRID / DELIVERY BOARD</text><text x="113" y="176" font-size="17">IN PRODUCTION</text><text x="365" y="176" font-size="17">IN REVIEW</text><text x="635" y="176" font-size="17">APPROVED</text></g>
+      <g fill="#fbf5e4" stroke="#789783"><rect x="112" y="198" width="194" height="93" rx="9"/><rect x="112" y="308" width="194" height="97" rx="9"/><rect x="365" y="198" width="207" height="93" rx="9"/><rect x="635" y="198" width="210" height="93" rx="9"/><rect x="635" y="308" width="210" height="97" rx="9"/></g>
+      <path d="M130 223h108m-108 110h135m118-110h138m130 0h137m-137 110h137" stroke="#48695b" stroke-width="5"/><path d="M131 259h60m-60 110h49m203-110h66m203 0h66m-66 110h66" stroke="#acb89a" stroke-width="9"/><path d="m797 254 8 8 17-16m-25 118 8 8 17-16" stroke="#4d8b70" stroke-width="3" fill="none"/>`),
   };
 
   function project(id, year, category, title, summary, detail, impact, tags, link, coverGradient) {
@@ -97,16 +180,16 @@
 
   const presets = [
     {
-      id: "director", labelZh: "AI 视觉导演", labelEn: "AI Visual Director", recommendedTheme: "noir",
+      id: "director", labelZh: "AI 视觉导演", labelEn: "AI Visual Director", recommendedTheme: "cinema-reel",
       data: {
-        theme: "noir", defaultLang: "zh", accentColor: "#d5b88e", avatarDataUrl: "", availableForWork: true,
+        theme: "cinema-reel", defaultLang: "zh", accentColor: "#d5b88e", avatarDataUrl: portraits.director, availableForWork: true,
         availabilityText: pair("开放品牌短片与影像装置合作", "Available for films and installations"),
         name: pair("林映川", "Adrian Lin"),
-        role: pair("AI 视觉导演 / 互动影像创作者", "AI visual director / interactive filmmaker"),
+        role: pair("AI 视觉导演 / 互动影像导演", "AI visual director / interactive film director"),
         tagline: pair("在实拍与生成之间，找到故事的画面。", "Finding the image between live action and generative film."),
         bio: pair("从广告片现场进入生成影像。负责概念、导演与后期交付，常与美术、摄影及互动工程团队一起，把视觉原型推进到可以放映的成片。", "I came to generative filmmaking through commercial sets. I lead concept, direction and post, working with production designers, cinematographers and creative engineers to take visual prototypes to the screen."),
         location: pair("上海 · 可远程合作", "Shanghai · Working globally"),
-        metrics: [metric("17", "执导及联合执导", "Films directed or co-directed"), metric("6", "互动及沉浸式项目", "Interactive installations"), metric("4K", "品牌影片交付", "Commercial film delivery")],
+        metrics: [metric("17", "执导及联合执导", "Films directed or co-directed"), metric("6", "互动及沉浸式项目", "Interactive installations"), metric("4K", "品牌影片交付", "Commercial film delivery"), metric("21", "最长展厅运行天数", "Longest installation run (days)")],
         projects: [
           project("offshore", "2026", pair("品牌短片", "Brand film"), pair("离岸之后", "After the Breakwater"),
             pair("一支关于海岸、公路与归途的 60 秒户外品牌影片。", "A 60-second outdoor brand film about the coast, the road and the way home."),
@@ -146,12 +229,12 @@
       },
     },
     {
-      id: "engineer", labelZh: "全栈工程师", labelEn: "Full-stack Engineer", recommendedTheme: "bento",
+      id: "engineer", labelZh: "全栈系统工程师", labelEn: "Full-stack Systems Engineer", recommendedTheme: "macos-desktop",
       data: {
-        theme: "bento", defaultLang: "en", accentColor: "#3655c7", avatarDataUrl: "", availableForWork: true,
+        theme: "macos-desktop", defaultLang: "en", accentColor: "#3655c7", avatarDataUrl: portraits.engineer, availableForWork: true,
         availabilityText: pair("开放全栈与独立产品合作", "Available for product engineering work"),
         name: pair("陈昱", "Evan Chen"),
-        role: pair("全栈工程师 / 独立开发者", "Full-stack engineer / indie developer"),
+        role: pair("全栈系统工程师 / AI 工具架构师", "Full-stack systems engineer / AI tooling architect"),
         tagline: pair("把繁琐的工作流做成轻巧可靠的工具。", "Small, dependable tools for complicated work."),
         bio: pair("做过浏览器插件、B2B 工具和数据服务。习惯跟用户一起定位工作流里的堵点，再把产品、接口和上线运维一起做完。", "I build browser extensions, B2B tools and data services. I start by finding the friction with users, then own the product and APIs through deployment."),
         location: pair("杭州 · UTC+8", "Hangzhou · UTC+8"),
@@ -196,12 +279,12 @@
       },
     },
     {
-      id: "designer", labelZh: "跨境产品设计师", labelEn: "Cross-border Product Designer", recommendedTheme: "editorial",
+      id: "designer", labelZh: "跨境产品设计师", labelEn: "Cross-border Product Designer", recommendedTheme: "gallery-horizon",
       data: {
-        theme: "editorial", defaultLang: "zh", accentColor: "#943c2e", avatarDataUrl: "", availableForWork: true,
+        theme: "gallery-horizon", defaultLang: "zh", accentColor: "#943c2e", avatarDataUrl: portraits.designer, availableForWork: true,
         availabilityText: pair("考虑产品设计岗位与研究合作", "Open to product design roles and research"),
         name: pair("周而雅", "Mira Zhou"),
-        role: pair("跨境产品设计师 / 交互设计研究者", "Cross-border product designer / interaction researcher"),
+        role: pair("跨境产品设计师 / 品牌交互体验负责人", "Cross-border product designer / brand experience lead"),
         tagline: pair("让复杂的系统易读，让跨文化的选择有依据。", "Readable systems for decisions across cultures."),
         bio: pair("关注跨境交易、数字公共服务与包容性设计。把访谈、任务观察和定量反馈放在一起，再用原型与实现规范让团队复核设计假设。", "My work spans cross-border commerce, digital public services and inclusive design. I bring interviews, task observation and quantitative feedback into prototypes and specifications that teams can evaluate."),
         location: pair("深圳 / 伦敦", "Shenzhen / London"),
@@ -229,7 +312,7 @@
             ["D3", "Information Design", "Data Storytelling"], "", "linear-gradient(135deg,#d8e2e1,#78a2aa)"),
         ],
         experience: [
-          roleAt("2024–", "经纬跨境", "Meridian Commerce", "产品设计师", "Product designer", "负责国际结账、运营管理端体验与组件规范。", "Own international checkout UX, commerce operations experiences and component guidelines."),
+          roleAt("2024–", "经纬跨境", "Meridian Commerce", "产品设计与品牌体验负责人", "Product design & brand experience lead", "负责国际结账、运营管理端体验与跨市场品牌交互规范。", "Lead international checkout UX, commerce operations design and brand interaction guidelines across markets."),
           roleAt("2023–2024", "开放交通实验室", "Open Transit Lab", "设计研究助理", "Design research assistant", "参与无障碍出行研究、招募访谈与交互原型测试。", "Supported accessible mobility research, interview recruitment and prototype studies."),
           roleAt("2020–2022", "立面设计", "Facade Design", "交互设计师", "Interaction designer", "参与公共数据产品、服务地图与多语言网页设计。", "Designed public data products, service maps and multilingual web experiences."),
         ],
@@ -244,6 +327,104 @@
         ],
         contact: { email: "mira@mirazhou.example", wechat: "mirazhou-demo", github: "https://example.com/mira/code", xiaohongshu: "https://example.com/mira/notes", linkedin: "https://example.com/mira/profile", website: "https://example.com/mira" },
         footerNote: pair("示范作品集。人物、联系信息及项目场景为虚构。", "Sample portfolio. The person, contact details and project scenarios are fictional."),
+        watermarkEnabled: false,
+      },
+    },
+    {
+      id: "creator", labelZh: "科技自媒体主理人", labelEn: "Independent Tech Creator", recommendedTheme: "link-bio",
+      data: {
+        theme: "link-bio", defaultLang: "zh", accentColor: "#7045c9", avatarDataUrl: portraits.creator, availableForWork: true,
+        availabilityText: pair("开放内容合作与工作坊邀约", "Open to collaborations and workshops"),
+        name: pair("许小满", "Nina Xu"),
+        role: pair("科技自媒体主理人 / 独立数字产品作者", "Tech creator / independent digital product maker"),
+        tagline: pair("每周拆解一个可以马上动手的 AI 工作流。", "One practical AI workflow you can try each week."),
+        bio: pair("写《工具田野》，做可复制的模板和直播实操。每次从一个具体任务出发，给出素材、步骤和失败时能用的替代方案。", "I write Field Notes, make reusable templates and run live workshops. Each piece starts with a specific task and includes the inputs, steps and a fallback you can use."),
+        location: pair("广州 · 可远程", "Guangzhou · Remote"),
+        metrics: [metric("12.8k", "简报订阅", "Newsletter subscribers"), metric("36", "公开工作流", "Public walkthroughs"), metric("14", "实操工作坊", "Hands-on workshops")],
+        projects: [
+          project("field-notes", "2026", pair("订阅简报", "Newsletter"), pair("《工具田野》", "Field Notes"),
+            pair("一份帮独立创作者省下重复劳动的每周简报。", "A weekly newsletter that helps independent creators reclaim time from repetitive tasks."),
+            pair("每期以一次实际测试为主，附输入素材、完整的操作步骤和复用成本。将读者反馈归档到下一期的测试清单。", "Each issue starts with a hands-on test and includes source material, every step and the cost of repeating it. Reader feedback feeds the next testing backlog."),
+            pair("发布 36 期，形成可检索的案例索引。", "Published 36 issues and built a searchable case index."),
+            ["Writing", "Workflow Testing", "Newsletter"], "", "linear-gradient(135deg,#272152,#a987ed,#f6aac4)"),
+          project("prompt-cards", "2026", pair("数字产品", "Digital products"), pair("提示词练习卡", "Prompt Deck"),
+            pair("一套训练创意拆题、图像描述与迭代判断的双语卡片。", "Bilingual cards for framing a creative brief, describing images and reviewing iterations."),
+            pair("每张卡含任务、输入范例、相应提示和追问。把同一任务拆成目标、约束、样例三个层级，让读者能复用到自己的素材。", "Each card contains a task, an example input, a prompt and a follow-up. Goals, constraints and examples are separated so readers can adapt them to their own material."),
+            pair("交付可打印卡片、可编辑文档和五套练习样例。", "Delivered printable cards, editable documents and five practice sets."),
+            ["Learning Design", "Templates", "Bilingual Copy"], "", "linear-gradient(135deg,#eac69a,#c55145)"),
+          project("workflow-live", "2025", pair("直播教学", "Live education"), pair("工作流开麦", "Workflow Live"),
+            pair("从空白工程跑到可交付文件的线上实操直播。", "Live sessions that start from a blank project and end with a file you can hand over."),
+            pair("课前发练习包，直播中实跑两条典型路径并解释故障恢复。课后整理时间戳、字幕与可继续试验的作业。", "A starter pack goes out before each session. The live walkthrough runs two common paths and explains recovery steps. Follow-up materials include timestamps, captions and exercises."),
+            pair("完成 14 场直播与 14 份配套资料。", "Completed 14 live sessions and their accompanying files."),
+            ["Live Production", "Captions", "Facilitation"], "", "linear-gradient(135deg,#182d30,#496e65,#c08356)"),
+          project("small-launch", "2025", pair("数字产品", "Digital products"), pair("小步发布手册", "Small Launch"),
+            pair("帮助第一次做数字产品的人走完定价、交付与反馈。", "A practical workbook for pricing, delivering and gathering feedback on a first digital product."),
+            pair("将上架准备拆成目录验证、样品测试、支付回读和售后检查。每步附一个可填写表格和一条完成判定。", "The launch is broken into offer validation, sample testing, payment confirmation and after-sales checks. Each step includes a worksheet and a completion criterion."),
+            pair("发布可填写 PDF、文档模板和上架检查表。", "Released a fillable PDF, editable templates and a launch checklist."),
+            ["Product Writing", "Education", "Publishing"], "", "linear-gradient(135deg,#dce8a7,#79a18d)"),
+        ],
+        experience: [
+          roleAt("2024–", "工具田野", "Field Notes", "主理人", "Editor and creator", "负责选题、实测、视频与简报发布。", "Own research, testing, video production and editorial publishing."),
+          roleAt("2022–2024", "云雀课堂", "Lark Workshop", "内容制作人", "Content producer", "设计创意技术系列课与直播实操。", "Designed creative technology courses and live workshops."),
+          roleAt("2019–2022", "慢屏媒体", "Slow Screen Media", "编辑", "Editor", "制作应用评测和创作者访谈。", "Produced software reviews and creator interviews."),
+        ],
+        education: [study("2015–2019", "暨南大学", "Jinan University", "新闻传播学学士", "BA, Journalism and Communication")],
+        skills: [
+          skill("内容制作", "Publishing", ["Editorial", "DaVinci Resolve", "OBS"]),
+          skill("数字产品", "Digital products", ["Notion", "Figma", "Gumroad"]),
+          skill("课程与社群", "Learning & community", ["Workshop Design", "User Interviews", "Documentation"]),
+        ],
+        contact: { email: "hello@ninaxu.example", wechat: "ninaxu-demo", github: "https://example.com/nina/tools", xiaohongshu: "https://example.com/nina/notes", linkedin: "https://example.com/nina/profile", website: "https://example.com/nina" },
+        footerNote: pair("人物、项目及联系方式均为示范。", "Sample profile with fictional projects and contact information."),
+        watermarkEnabled: false,
+      },
+    },
+    {
+      id: "studio", labelZh: "独立创意工程工作室", labelEn: "Independent Creative Engineering Studio", recommendedTheme: "saas-launch",
+      data: {
+        theme: "saas-launch", defaultLang: "zh", accentColor: "#34765b", avatarDataUrl: portraits.studio, availableForWork: true,
+        availabilityText: pair("接受 AI 工具、品牌网站与互动体验委托", "Taking on AI tools, brand sites and interactive experiences"),
+        name: pair("峦点工作室", "Ridgepoint Studio"),
+        role: pair("独立 AI 创意工程工作室", "Independent AI and creative engineering studio"),
+        tagline: pair("把难以演示的创意，做成可以交付的产品。", "We turn ideas that are hard to demo into products you can ship."),
+        bio: pair("我们是一支结合产品设计、全栈工程与现场影像的跨职能团队。从可交互试验到源码、部署和培训，用明确的交付检查贯穿整个合作。", "We combine product design, full-stack engineering and installation work. Clear acceptance criteria guide each engagement, from a working experiment to source, deployment and training."),
+        location: pair("上海 / 成都 · 远程优先", "Shanghai / Chengdu · Remote first"),
+        metrics: [metric("14", "上线交付", "Shipped projects"), metric("5", "长期合作团队", "Returning teams"), metric("2–6", "典型交付周数", "Typical delivery (weeks)")],
+        projects: [
+          project("frameflow", "2026", pair("影像工具", "Film tooling"), pair("Frameflow 审片台", "Frameflow Review"),
+            pair("面向短片制作团队的素材、时间线与批注管理工具。", "A workspace for footage, timelines and review notes on short-form film."),
+            pair("让每条批注绑定到文件版本、镜头和时间位置。项目导出时附媒体清单和审片记录，以便交给制片或后期继续。", "Every note is tied to a file version, shot and time position. Exports include the media manifest and review history for the producer or post team."),
+            pair("两支制作团队在三个项目中完成审片与版本交接。", "Two production teams piloted review and version handoff across three projects."),
+            ["Media Tooling", "TypeScript", "Offline Exports"], "", "linear-gradient(135deg,#202723,#633b41,#d19c68)"),
+          project("paper-bridge", "2026", pair("AI 自动化", "AI automation"), pair("Paper Bridge", "Paper Bridge"),
+            pair("把供应商 PDF 转成可追溯、可人工确认的报价记录。", "Turns supplier PDFs into traceable quote records ready for human confirmation."),
+            pair("输出字段带页码定位和置信信息。复核界面保留对照原稿，导入与导出支持断点续作。", "Extracted fields carry page references and confidence. Reviewers see the source side by side, and both import and export can resume after interruptions."),
+            pair("完成三个模板族的实样测试与交接培训。", "Tested samples from three template families and trained the handoff team."),
+            ["Document AI", "Review UX", "Data Pipelines"], "", "linear-gradient(135deg,#abc0d7,#526e91)"),
+          project("lobby-light", "2025", pair("现场体验", "Installation"), pair("大厅的光", "Lobby Light"),
+            pair("为共享空间设计一段随过往人流缓慢变化的投影。", "A projection for a shared space that slowly responds to passing visitors."),
+            pair("现场采集区域人数，不记录身份。依据白天与夜间亮度做两套色调，并加入设备断电后的自动恢复。", "On-site sensing counts occupancy without recording identities. We graded separate day and night looks and added automatic recovery after power interruptions."),
+            pair("交付可本地运行的放映程序、维护手册和两组视觉主题。", "Delivered a locally running player, a maintenance manual and two visual themes."),
+            ["Projection", "TouchDesigner", "Installation"], "", "linear-gradient(135deg,#392740,#986167,#dfab71)"),
+          project("handoff-grid", "2025", pair("业务系统", "Internal tools"), pair("交付看板", "Handoff Grid"),
+            pair("为创意外包团队串联需求确认、样稿、审批与最终交付。", "Connects briefs, proofs, approval and final delivery for creative vendors."),
+            pair("把确认记录按客户、项目与版本绑定。交付包从已批准资源生成，并附来源和授权说明。", "Approval records are attached to a client, project and version. Delivery packages are assembled from approved assets with provenance and license notes."),
+            pair("覆盖五种订单类型，交付可按版本回查。", "Covered five order types and enabled versioned delivery lookup."),
+            ["Service Design", "Workflow Automation", "Audit Trails"], "", "linear-gradient(135deg,#d8e3cb,#6b9783)"),
+        ],
+        experience: [
+          roleAt("2024–", "峦点工作室", "Ridgepoint Studio", "联合创办 / 项目交付", "Founding team / delivery", "为客户交付创意工具、业务系统与现场体验。", "Ship creative tooling, business systems and installations for clients."),
+          roleAt("2021–2024", "双向制作", "Duplex Production", "创意技术团队", "Creative technology team", "负责展览交互、影像工具和现场实施。", "Built exhibition interaction, film tooling and on-site systems."),
+          roleAt("2019–2021", "折枝设计", "Foldline Design", "产品工程团队", "Product engineering team", "设计并实现运营平台与视觉原型。", "Designed and implemented operations platforms and visual prototypes."),
+        ],
+        education: [study("2015–2019", "工作室联合创办人教育背景", "Founders’ academic background", "数字媒体艺术 / 软件工程", "Digital Media Arts / Software Engineering")],
+        skills: [
+          skill("AI 工具与自动化", "AI tooling and automation", ["Python", "Computer Vision", "Workflow Design"]),
+          skill("产品与网站", "Products and websites", ["TypeScript", "React", "Figma"]),
+          skill("影像与互动", "Film and interaction", ["TouchDesigner", "Canvas", "Projection Mapping"]),
+        ],
+        contact: { email: "work@ridgepoint.example", wechat: "ridgepoint-demo", github: "https://example.com/ridgepoint/code", xiaohongshu: "https://example.com/ridgepoint/notes", linkedin: "https://example.com/ridgepoint/profile", website: "https://example.com/ridgepoint" },
+        footerNote: pair("工作室、项目与联系方式均为示范。", "Sample studio with fictional projects and contact information."),
         watermarkEnabled: false,
       },
     },

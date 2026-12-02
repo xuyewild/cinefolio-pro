@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="把难以演示的创意，做成可以交付的产品。">
+<title>峦点工作室 · 独立 AI 创意工程工作室</title>
+<style>
+  body{--accent:#34765b}
+
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--sans:"Avenir Next","PingFang SC",system-ui,"Microsoft YaHei",sans-serif;--serif:"Iowan Old Style","Baskerville","Songti SC",Georgia,serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--edge:clamp(18px,4.6vw,68px);--width:1280px}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);--bg:#f5f4f1;--ink:#1d211f;--muted:#585f58;--surface:#fff;--line:#d1d5cc;--focus:var(--accent);--soft:color-mix(in srgb,var(--ink) 6%,var(--surface));--scrim:#101417bd}
+  h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre{margin:0}
+  p,h1,h2,h3,h4,dd,a,button,li,summary{overflow-wrap:anywhere}
+  img,svg,canvas{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none} a:hover{text-decoration:underline;text-underline-offset:.24em}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer} a,button{-webkit-tap-highlight-color:transparent}
+  button:disabled{cursor:default;opacity:.42}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+  [hidden]{display:none!important}
+  .wrap{width:min(calc(100% - var(--edge)*2),var(--width));margin-inline:auto}
+  .skip{position:fixed;z-index:10;top:8px;left:8px;transform:translateY(-180%);padding:8px 13px;background:var(--surface);border:1px solid var(--line)}
+  .skip:focus{transform:none}
+  .toolset,.nav,.actions,.chips,.contact-items{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .toolset{justify-content:flex-end;flex-shrink:0}
+  .btn{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:7px;padding:8px 13px;min-height:40px;max-width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font-size:.79rem;font-weight:680;line-height:1.2;text-decoration:none;transition:background .18s,border-color .18s,transform .18s}
+  .btn:hover{background:var(--soft);border-color:var(--focus);text-decoration:none}
+  .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn.primary:hover{opacity:.88}
+  .icon{width:17px;height:17px;flex:0 0 17px}
+  .mast{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:70px}
+  .brand{display:inline-flex;align-items:center;gap:9px;min-width:0;font-size:.88rem;font-weight:760;line-height:1.17}
+  .brand .avatar{width:31px;border-radius:4px;flex:none}
+  .nav{gap:clamp(12px,2.3vw,30px);font-size:.82rem}
+  .avatar,.cover{display:block;position:relative;overflow:hidden;isolation:isolate;min-width:0}
+  .avatar{aspect-ratio:1;width:112px;background:radial-gradient(circle,#8da6a7,#414b62)}
+  .avatar img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .avatar.fallback::before{content:"";position:absolute;inset:15%;border:1px solid #ffffffa0;transform:rotate(45deg);box-shadow:inset 0 0 0 9px #ffffff24,0 0 0 7px #ffffff27}
+  .cover{aspect-ratio:16/9;background:var(--cover,linear-gradient(135deg,#23304f,#6d5f77))}
+  .cover.empty::after{content:"";position:absolute;inset:17% 22%;border:1px solid #ffffff90;border-radius:50%;transform:rotate(-15deg);box-shadow:0 0 0 15px #ffffff25,0 0 0 28px #ffffff18}
+  .availability{display:inline-flex;align-items:center;gap:7px;font-size:.78rem}
+  .availability::before{content:"";flex:0 0 7px;height:7px;border-radius:50%;background:#68cc93;box-shadow:0 0 8px #69d99886}
+  .muted,.bio,.role,.location,.caption,.timeline p,.timeline time{color:var(--muted)}
+  .meta,.caption{font-size:.76rem}
+  .meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 11px;color:var(--muted)}
+  .tagline,.bio{max-width:64ch}
+  .bio{font-size:.91rem}
+  .intro>*+*{margin-top:.72rem}
+  .intro .role{font-size:.9rem;font-weight:660}
+  .intro .location{font-size:.76rem}
+  .section-title{font-size:clamp(1.55rem,3.2vw,2.85rem);line-height:1.13;letter-spacing:-.045em}
+  .section-heading{display:flex;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+  .section-heading>span{font-size:.76rem;color:var(--muted);white-space:nowrap}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:10px}
+  .metric{min-width:0;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:5px}
+  .metric dd{font-size:clamp(1.52rem,3.2vw,2.8rem);font-weight:730;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  .metric dt{font-size:.73rem;line-height:1.35;color:var(--muted)}
+  .chips,.timeline,.groups,.contact-items{list-style:none;padding:0}
+  .chips li{font-size:.75rem;color:var(--muted);border:1px solid var(--line);padding:3px 7px}
+  .resume{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(22px,4vw,52px)}
+  .resume>*,.resume-stack>*{min-width:0}
+  .resume-stack{display:grid;align-content:start;gap:18px}
+  .resume h2{font-size:1.07rem;margin-bottom:8px}
+  .timeline li,.groups>li{border-top:1px solid var(--line);padding:10px 0}
+  .timeline li{display:grid;grid-template-columns:minmax(70px,.29fr) minmax(0,1fr);gap:8px}
+  .timeline h3,.groups h3{font-size:.91rem;line-height:1.3}
+  .timeline p,.timeline time{font-size:.81rem;margin-top:4px}
+  .groups .chips{margin-top:6px}
+  .contact-items>li{min-width:0;max-width:100%}
+  .contact-id{font-weight:500;color:var(--muted)}
+  .closing{padding-block:clamp(25px,5vw,58px)}
+  .closing .contact-items{margin-top:14px}
+  .site-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 22px;padding:15px 0 20px;color:var(--muted);font-size:.72rem;border-top:1px solid var(--line)}
+  .watermark{font-weight:700}
+  .project-button{display:block;width:100%;min-width:0;border:0;padding:0;background:transparent;text-align:left}
+  .project-info{display:block;padding:12px 0}
+  .project-info strong{display:block;margin:4px 0;font-size:1.17rem;line-height:1.17}
+  .project-info .summary{display:block;color:var(--muted);font-size:.82rem;line-height:1.45}
+  .project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .print-sheet{display:none}
+  .toast{position:fixed;z-index:20;inset:auto auto max(16px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 15px;border-radius:8px;background:#152019;color:#fff;border:1px solid #adbbaf;box-shadow:0 8px 30px #0004;font-size:.82rem;overflow-wrap:anywhere}
+  .copy-fallback{position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none}
+  dialog{width:min(710px,calc(100% - 26px));max-width:none;max-height:calc(100% - 26px);padding:0;color:var(--ink);background:var(--surface);border:1px solid var(--line);overscroll-behavior:contain}
+  dialog[open]{animation:detail-in .22s ease-out both}
+  @keyframes detail-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  dialog::backdrop{background:var(--scrim);backdrop-filter:blur(5px)}
+  body:has(dialog[open]){overflow:hidden}
+  .drawer-top{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px clamp(15px,4vw,30px);border-bottom:1px solid var(--line);background:var(--surface);font-size:.8rem}
+  .drawer-top .btn{min-height:36px}
+  .detail{padding:clamp(15px,4vw,30px)}
+  .detail .cover{margin-bottom:20px}
+  .detail h2{font-size:clamp(1.55rem,5vw,3.35rem);letter-spacing:-.045em;line-height:1.01;margin:7px 0 12px}
+  .detail-part{padding-top:12px;margin-top:15px;border-top:1px solid var(--line)}
+  .detail-part h3{font-size:.88rem;margin-bottom:4px}
+  .detail-part p{color:var(--muted);white-space:pre-line}
+  .detail .chips,.detail .btn{margin-top:13px}
+  .dialog-status{min-height:1.3em;margin-top:12px;color:var(--muted);font-size:.8rem}
+  @media(max-width:660px){.mast{min-height:60px}.mast .nav{display:none}.toolset{gap:5px}.toolset .btn{padding-inline:8px}.print-label{display:none}.resume{grid-template-columns:minmax(0,1fr)}.timeline li{grid-template-columns:minmax(64px,.23fr) minmax(0,1fr)}}
+  @media(max-width:460px){.project-grid{grid-template-columns:minmax(0,1fr);gap:14px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important}}
+  
+
+  body{--bg:#f4f5e9;--surface:#f8f9ef;--ink:#1b3128;--muted:#526357;--line:#becabc;--focus:#3b6c51;--edge:clamp(17px,5.4vw,79px);--width:1230px}
+  .saas-mast{min-height:70px;border-bottom:1px solid var(--line)}.saas-mast .avatar{border-radius:7px}.saas-mast .btn{border-radius:7px}
+  .launch-hero{display:grid;justify-items:center;text-align:center;padding:clamp(28px,6vw,83px) 0 23px}
+  .launch-hero h1{max-width:19ch;font-size:clamp(2.55rem,6.1vw,6.3rem);font-weight:790;line-height:.99;letter-spacing:-.065em;text-wrap:balance}
+  html[lang="zh-CN"] .launch-hero h1{max-width:17em;font-size:clamp(2.1rem,5.4vw,5.4rem)}
+  .launch-hero .role{margin:11px 0 0;font-weight:730;font-size:.84rem;color:#3f674f}.launch-hero .bio{margin:9px auto 15px;max-width:64ch}.launch-hero .actions{justify-content:center}
+  .launch-hero .btn,.launch-cta .btn{border-radius:7px}
+  .launch-hero .btn.primary,.launch-cta .btn.primary{background:#223d32;color:#f8f8e9;border-color:#223d32}
+  .mock-section{position:relative;padding:clamp(13px,2.5vw,27px);background:radial-gradient(at 50% 2%,#d6e6a9 0,transparent 57%),#e3ead9;border:1px solid #becbbe;border-radius:24px;box-shadow:inset 0 1px #fff}
+  .browser-frame{max-width:1070px;margin:auto;border:1px solid #acb6a6;background:#f6f7eb;border-radius:11px;overflow:hidden;box-shadow:0 15px 32px #354d3a28}
+  .browser-chrome{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:13px;align-items:center;padding:7px 11px;border-bottom:1px solid #abb9a5;background:#e7eddf;font:11px var(--mono);color:#43584b}
+  .browser-dots{display:flex;gap:4px}.browser-dots i{width:7px;height:7px;border-radius:50%;background:#cf866b}.browser-dots i:nth-child(2){background:#d8b058}.browser-dots i:nth-child(3){background:#72a882}
+  .browser-address{justify-self:center;width:min(100%,290px);padding:4px 8px;text-align:center;border:1px solid #bcc8b5;border-radius:5px;background:#f2f5e9}
+  .browser-tabs{display:flex;overflow:auto;gap:4px;border-bottom:1px solid var(--line);padding:5px 9px;background:#f4f6ed;scrollbar-width:thin}
+  .browser-tabs .btn{flex:none;max-width:min(76vw,200px);min-height:33px;padding:5px 9px;border-color:transparent;background:transparent;font-size:.73rem}.browser-tabs .btn[aria-pressed="true"]{background:#e1ecd9;border-color:#cad7c5;color:#224c37}
+  .browser-view{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(155px,1fr);min-height:190px;align-items:stretch}
+  .browser-view .cover{aspect-ratio:2.08;height:100%}.browser-case{display:grid;align-content:center;justify-items:start;gap:7px;padding:clamp(11px,2.5vw,27px)}
+  .browser-case h3{font-size:clamp(1.16rem,2.65vw,2.4rem);letter-spacing:-.048em;line-height:1.07}.browser-case p{font-size:.8rem;color:var(--muted)}
+  .launch-services{padding:clamp(29px,5vw,63px) 0 21px}.launch-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+  .service{padding:14px;border:1px solid var(--line);border-radius:10px;background:#f9f9ef}.service>svg{color:#3a7454;margin-bottom:8px}.service h3{font-size:1rem}.service p{font-size:.84rem;color:var(--muted);margin-top:4px}
+  .launch-proof{padding:16px 0 22px;border-block:1px solid var(--line)}.launch-proof .section-title{font-size:1.15rem;margin-bottom:12px}
+  .launch-bottom{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;padding-block:clamp(25px,5vw,61px)}
+  .launch-cta{padding:clamp(15px,2vw,22px);border-radius:14px;background:color-mix(in srgb,#dcecae 87%,var(--accent));border:1px solid #c4d28e;align-self:start}.launch-cta .contact-items{margin-top:13px}.launch-cta .availability{margin-top:7px}
+  .launch-faq h2{font-size:1.3rem;margin:0 0 8px}.launch-faq details,.launch-resume{border-top:1px solid var(--line);padding:8px 0}.launch-faq summary,.launch-resume summary{cursor:pointer;font-weight:690;font-size:.91rem}.launch-faq p{margin:6px 0;font-size:.83rem;color:var(--muted)}.launch-resume .resume{margin-top:12px}
+  @media(max-width:700px){.launch-bottom{grid-template-columns:1fr}.launch-hero{padding-top:29px}.browser-view{grid-template-columns:1fr}.browser-view .cover{height:auto}.browser-case{padding:9px 14px}}
+  @media(max-width:525px){.launch-service-grid{grid-template-columns:1fr;gap:6px}.mock-section{padding:7px;border-radius:13px}.browser-chrome{gap:5px}.launch-proof .metrics{grid-template-columns:1fr 1fr}}
+  
+
+  @page{size:A4;margin:13mm 15mm}
+  @media print{
+    html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#151515!important;font:10pt/1.34 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+    #portfolio,dialog,.toast,.copy-fallback{display:none!important}
+    .print-sheet{display:block;color:#151515;--muted:#414141;--line:#c4c4c4}
+    .print-sheet h1{font-size:25pt;line-height:1.08;margin-bottom:4pt}
+    .print-sheet h2{font-size:12pt;margin:10pt 0 3pt;border-bottom:.6pt solid #777;break-after:avoid}
+    .print-sheet h3{font-size:9.5pt}
+    .print-sheet .resume{grid-template-columns:1.4fr 1fr;gap:14pt}
+    .print-sheet .resume-stack{gap:0}
+    .print-sheet .bio{max-width:none;margin-top:4pt;font-size:9pt}
+    .print-sheet ul{padding-left:0;list-style:none}
+    .print-sheet .timeline li,.print-project{padding:3pt 0;break-inside:avoid}
+    .print-sheet .timeline li{grid-template-columns:56pt 1fr;gap:4pt}
+    .print-sheet .timeline p,.print-sheet .timeline time,.print-sheet .groups .chips li{font-size:8.5pt}
+    .print-sheet .groups>li{padding:3pt 0;break-inside:avoid}
+    .print-sheet .groups .chips li{border:0;padding:0 4pt 0 0}
+    .print-sheet .site-footer{border:0;padding:6pt 0 0}
+    .print-project+ .print-project{border-top:.4pt solid #ccc}
+  }
+  
+</style>
+</head>
+<body data-theme="saas-launch" data-appearance="light">
+<div id="portfolio"></div>
+<article id="print-sheet" class="print-sheet"></article>
+<dialog id="project-dialog" aria-labelledby="detail-title"></dialog>
+<div id="copy-toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(function runPortfolio(config, makeLayout, escape) {
+    "use strict";
+
+    const { profile, watermark } = config;
+    const page = document.getElementById("portfolio");
+    const printSheet = document.getElementById("print-sheet");
+    const dialog = document.getElementById("project-dialog");
+    const toast = document.getElementById("copy-toast");
+    const array = value => Array.isArray(value) ? value : [];
+    const string = value => typeof value === "string" ? value : "";
+    const projects = array(profile.projects);
+    const contact = profile.contact || {};
+    const state = {};
+    const labels = {
+      zh: {
+        portfolio: "作品集", work: "精选作品", resume: "履历", about: "关于", contact: "合作联系", print: "打印 / PDF",
+        language: "Switch to English", nextLanguage: "EN", dark: "切换深色外观", light: "切换浅色外观",
+        all: "全部", filter: "按分类筛选作品", caseStudy: "项目详情", close: "关闭", details: "制作过程", impact: "结果与交付",
+        visit: "访问项目", experience: "工作经历", education: "教育背景", skills: "专业技能",
+        email: "邮箱", wechat: "微信", xiaohongshu: "小红书", website: "个人网站", copy: "复制",
+        copied: "已复制", copyFailed: "自动复制不可用", manualCopy: "请手动复制", skip: "跳转到内容",
+        screening: "宽银幕放映", view: "查看作品", filmstrip: "放映索引", chooseFrame: "选择胶片，切换主画面", stills: "银幕剧照",
+        apps: "作品集应用", dragHint: "拖动标题栏排列窗口", minimize: "最小化",
+        terminal: "交互终端", command: "输入命令", run: "执行", shortcuts: "快捷命令", cardView: "作品卡片",
+        terminalWelcome: "已连接个人作品集。输入 help 查看可用命令。", cmdLs: "列出项目", cmdAbout: "读取个人简介",
+        cmdOpen: "按编号查看项目", cmdLang: "切换语言", cmdClear: "清空输出", opening: "正在打开",
+        noProjects: "当前没有项目", noResults: "暂无记录", unknownCommand: "未知命令：", commandReady: "已执行",
+        exhibition: "作品展厅", next: "下一件作品", previous: "上一件作品", galleryProgress: "展厅进度", inspect: "放大展品",
+        featured: "主推作品", signal: "信号示波器", signalCaption: "实时绘制的合成信号", pause: "暂停", play: "播放",
+        index: "项目目录", enquire: "咨询合作", sender: "怎么称呼你", brief: "合作需求",
+        draftNote: "在本页整理需求，复制后可通过邮箱或微信发送。", copyBrief: "复制合作需求", requiredBrief: "请填写内容。",
+        services: "合作方向", projectsPreview: "项目预览", results: "成果一览", faq: "常见问题",
+        faqBrief: "初次联系需要提供什么？", faqBriefA: "请带上项目目标、计划时间和现有素材。已有原型或参考案例也可以一并附上。",
+        faqWork: "还在验证想法，可以先沟通吗？", faqWorkA: "可以在联系时说明想要验证的部分，再一起确定适合的原型范围与验收方式。",
+        faqDelivery: "怎样确认交付范围？", faqDeliveryA: "合作前可确认交付清单，包括源文件、文档、部署或培训，以及需要由双方复核的事项。",
+        negative: "三十五毫米底片", lightTable: "相纸光桌",
+      },
+      en: {
+        portfolio: "Portfolio", work: "Selected work", resume: "Résumé", about: "About", contact: "Contact", print: "Print / PDF",
+        language: "切换至中文", nextLanguage: "中文", dark: "Switch to dark appearance", light: "Switch to light appearance",
+        all: "All", filter: "Filter by category", caseStudy: "Project details", close: "Close", details: "Process", impact: "Outcome",
+        visit: "Visit project", experience: "Experience", education: "Education", skills: "Skills",
+        email: "Email", wechat: "WeChat", xiaohongshu: "Xiaohongshu", website: "Website", copy: "Copy",
+        copied: "Copied", copyFailed: "Automatic copy unavailable", manualCopy: "Copy manually", skip: "Skip to content",
+        screening: "Widescreen screening", view: "View project", filmstrip: "Screening index", chooseFrame: "Choose a frame to change the screen", stills: "Screening stills",
+        apps: "Portfolio apps", dragHint: "Drag title bars to arrange windows", minimize: "Minimize",
+        terminal: "Interactive terminal", command: "Enter a command", run: "Run", shortcuts: "Command shortcuts", cardView: "Project cards",
+        terminalWelcome: "Connected to the portfolio. Type help to list commands.", cmdLs: "List projects", cmdAbout: "Read the profile",
+        cmdOpen: "Open a numbered project", cmdLang: "Switch language", cmdClear: "Clear the output", opening: "Opening",
+        noProjects: "No projects yet", noResults: "No entries yet", unknownCommand: "Unknown command:", commandReady: "Done",
+        exhibition: "The exhibition", next: "Next exhibit", previous: "Previous exhibit", galleryProgress: "Gallery progress", inspect: "View exhibit",
+        featured: "Featured work", signal: "Signal scope", signalCaption: "Synthetic waveform drawn in real time", pause: "Pause", play: "Play",
+        index: "Work index", enquire: "Discuss a project", sender: "Your name", brief: "Project brief",
+        draftNote: "Draft your brief here and copy it to send by email or WeChat.", copyBrief: "Copy project brief", requiredBrief: "Enter a value.",
+        services: "Services", projectsPreview: "Project preview", results: "In numbers", faq: "Common questions",
+        faqBrief: "What should I include in my first message?", faqBriefA: "Share your goal, timeline and existing materials. A prototype or a reference is welcome.",
+        faqWork: "Can we talk while I am still testing the idea?", faqWorkA: "Yes. Tell us what you need to learn so we can agree on a prototype scope and how to evaluate it.",
+        faqDelivery: "How do we agree on deliverables?", faqDeliveryA: "Before kickoff, agree on the scope for source files, documentation, deployment or training, and decide what to review together.",
+        negative: "35mm negatives", lightTable: "The light table",
+      },
+    };
+    const icons = {
+      language: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>',
+      print: '<path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM6 11h.01"/>',
+      moon: '<path d="M21 13.2A9 9 0 0 1 10.8 3 9 9 0 1 0 21 13.2Z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>',
+      east: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+      left: '<path d="M20 12H5m6-6-6 6 6 6"/>',
+      external: '<path d="M7 17 18 6m-8 0h8v8"/>',
+      close: '<path d="m6 6 12 12M18 6 6 18"/>',
+      copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+      person: '<circle cx="12" cy="8" r="3.2"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/>',
+      file: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+      grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+      minus: '<path d="M5 12h14"/>',
+      zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5m-2.5-2.5v5"/>',
+      chat: '<path d="M20 11.5c0 4-3.7 7-8 7H9l-4 2 1-4C4 15 3.5 13 3.5 11.5c0-4 3.6-7 8.3-7s8.2 3 8.2 7Z"/><path d="M8 11h.01m4 0h.01m4 0h.01"/>',
+      spark: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>',
+    };
+
+    let language = config.language;
+    let appearance = "light";
+    let mounted;
+    let detail = null;
+    let restoreFocus;
+    let copyResult;
+    let toastTimer;
+    const t = key => labels[language][key];
+    const localize = value => string(value?.[language]) || string(value?.[language === "zh" ? "en" : "zh"]);
+    const raw = (entry, field) => field.startsWith("@") ? localize(entry?.[field.slice(1)])
+      : localize({ zh: entry?.[field + "Zh"], en: entry?.[field + "En"] }) || string(entry?.[field]);
+    const text = (entry, field) => escape(raw(entry, field));
+    const name = () => escape(localize(profile.name) || t("portfolio"));
+    const pad = value => String(value).padStart(2, "0");
+    const position = i => pad(i + 1);
+    const categories = [];
+    const categoryIndices = projects.map(project => {
+      const zh = string(project?.categoryZh);
+      const en = string(project?.categoryEn);
+      if (!zh && !en) return -1;
+      const existing = categories.findIndex(category => category.zh === zh && category.en === en);
+      return existing >= 0 ? existing : categories.push({ zh, en }) - 1;
+    });
+
+    function icon(id) {
+      return id ? `<svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id]}</svg>` : "";
+    }
+
+    function safeImage(value) {
+      const url = string(value).trim();
+      const match = url.match(/^data:image\/(png|jpe?g|gif|webp|avif|bmp|ico|x-icon|svg\+xml)(?:;charset=[a-z0-9-]+)?(;base64)?,(\S+)$/i);
+      if (!match) return "";
+      if (match[1].toLowerCase() !== "svg+xml") return url;
+      try {
+        const svg = match[2] ? atob(decodeURIComponent(match[3])) : decodeURIComponent(match[3]);
+        if (!/^\s*(?:<\?xml[^>]*\?>\s*)?<svg\b/i.test(svg)) return "";
+        if (/<\s*\/?\s*(?:script|foreignObject|iframe|object|embed|image|use|a|animate\w*|set|style)\b|<!\s*(?:DOCTYPE|ENTITY)|\son[\w:-]*\s*=|\b(?:href|src)\s*=|@import|url\(\s*[^#\s]/i.test(svg)) return "";
+        return url;
+      } catch {
+        return "";
+      }
+    }
+
+    function safeLink(value) {
+      try {
+        const url = new URL(string(value).trim());
+        return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function safeGradient(value) {
+      const css = string(value).trim();
+      if (!/^(?:repeating-)?(?:linear|radial|conic)-gradient\([\w\s#.,%()+/\-]+\)$/i.test(css)) return "";
+      const functions = [...css.matchAll(/([\w-]+)\s*\(/g)].map(([, fn]) => fn.toLowerCase());
+      const valid = new Set(["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color"]);
+      return functions.slice(1).every(fn => valid.has(fn)) ? css : "";
+    }
+
+    const image = (source, className, style = "") => `<span class="${className}" aria-hidden="true"${style}>${source ? `<img src="${escape(source)}" alt="">` : ""}</span>`;
+    const avatar = () => {
+      const source = safeImage(profile.avatarDataUrl);
+      return image(source, "avatar" + (source ? "" : " fallback"));
+    };
+    const cover = (project, extra = "") => {
+      const source = safeImage(project?.coverDataUrl);
+      const gradient = safeGradient(project?.coverGradient);
+      return image(source, ["cover", extra, source ? "" : "empty"].filter(Boolean).join(" "), gradient ? ` style="--cover:${escape(gradient)}"` : "");
+    };
+
+    function press(key, value, label, pressed, iconId, accessibleLabel = "") {
+      const aria = pressed === undefined ? "" : ` aria-pressed="${Boolean(pressed)}"`;
+      return `<button class="btn" type="button" data-${key}="${escape(value)}"${aria}${accessibleLabel ? ` aria-label="${escape(accessibleLabel)}" title="${escape(accessibleLabel)}"` : ""}>${icon(iconId)}${label}</button>`;
+    }
+
+    function controls(includeAppearance = false, inDialog = false) {
+      const mode = appearance === "light" ? "dark" : "light";
+      return `<div class="toolset">${includeAppearance ? press("action", "appearance", "", undefined, mode === "dark" ? "moon" : "sun", t(mode)) : ""}
+        ${press("action", "language", t("nextLanguage"), undefined, "language", t("language"))}
+        ${inDialog ? press("action", "close", "", undefined, "close", t("close"))
+          : press("action", "print", `<span class="print-label">${t("print")}</span>`, undefined, "print", t("print"))}</div>`;
+    }
+
+    function brand(tag = "a") {
+      return `<${tag} class="brand"${tag === "a" ? ' href="#main"' : ""}>${avatar()}<span>${name()}</span></${tag}>`;
+    }
+
+    function availability() {
+      const value = localize(profile.availabilityText);
+      return profile.availableForWork && value ? `<p class="availability">${escape(value)}</p>` : "";
+    }
+
+    function intro(level) {
+      const field = (key, className) => {
+        const value = text(profile, "@" + key);
+        return value ? `<p class="${className}">${value}</p>` : "";
+      };
+      return `<div class="intro"><h${level}>${name()}</h${level}>${field("role", "role")}${field("tagline", "tagline")}${field("bio", "bio")}${field("location", "location")}${availability()}</div>`;
+    }
+
+    function metrics() {
+      const entries = array(profile.metrics);
+      return entries.length ? `<dl class="metrics">${entries.map(entry =>
+        `<div class="metric"><dt>${text(entry, "label")}</dt><dd>${escape(entry?.value)}</dd></div>`).join("")}</dl>` : "";
+    }
+
+    function projectButton(index, label, iconId = "east") {
+      return `<button type="button" class="btn" data-project="${index}" aria-haspopup="dialog">${label}${icon(iconId)}</button>`;
+    }
+
+    function projectInfo(project) {
+      return `<span class="project-info"><span class="meta"><span>${text(project, "category")}</span><span>${text(project, "year")}</span></span>
+        <strong>${text(project, "title") || t("caseStudy")}</strong><span class="summary">${text(project, "summary")}</span></span>`;
+    }
+
+    function card(project, i, bare = false) {
+      const button = `<button type="button" class="project-button" data-project="${i}" aria-haspopup="dialog">${cover(project)}${projectInfo(project)}</button>`;
+      return bare ? button : `<article>${button}</article>`;
+    }
+
+    function sectionTitle(label, count) {
+      return `<div class="section-heading"><h2 class="section-title">${label}</h2><span>${pad(count)}</span></div>`;
+    }
+
+    function tags(items) {
+      const selected = array(items);
+      return selected.length ? `<ul class="chips">${selected.map(item => `<li>${escape(item)}</li>`).join("")}</ul>` : "";
+    }
+
+    function history(entries, heading, titleKey, organization) {
+      return entries.length ? `<section><h2>${t(heading)}</h2><ul class="timeline">${entries.map(entry =>
+        `<li><time>${text(entry, "period")}</time><div><h3>${text(entry, titleKey)}</h3><p>${text(entry, organization)}</p>${raw(entry, "desc") ? `<p>${text(entry, "desc")}</p>` : ""}</div></li>`).join("")}</ul></section>` : "";
+    }
+
+    function resume(printed = false) {
+      const roles = history(array(profile.experience), "experience", "title", "org");
+      const education = history(array(profile.education), "education", "degree", "school");
+      const entries = array(profile.skills);
+      const skills = entries.length ? `<section><h2>${t("skills")}</h2><ul class="groups">${entries.map(entry =>
+        `<li><h3>${text(entry, "group")}</h3>${tags(entry?.items)}</li>`).join("")}</ul></section>` : "";
+      return roles || education || skills ? `<div class="resume"${printed ? "" : ' id="resume"'}>${roles}${education || skills ? `<div class="resume-stack">${education}${skills}</div>` : ""}</div>` : "";
+    }
+
+    function copyButton(key, includeValue = true) {
+      const value = string(contact[key]);
+      return value.trim() ? `<button type="button" class="btn" data-copy="${key}" aria-label="${t("copy")} ${t(key)}${includeValue ? " " + escape(value) : ""}">${icon("copy")}<span>${t(key)}</span>
+          ${includeValue ? `<span class="contact-id">${escape(value)}</span>` : ""}</button>` : "";
+    }
+
+    function contacts() {
+      const copies = ["email", "wechat"].map(key => copyButton(key)).filter(Boolean);
+      const links = Object.entries({ github: "GitHub", xiaohongshu: t("xiaohongshu"), linkedin: "LinkedIn", website: t("website") }).map(([key, label]) => {
+        const url = safeLink(contact[key]);
+        return url ? `<a class="btn" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label}${icon("external")}</a>` : "";
+      }).filter(Boolean);
+      const items = copies.concat(links);
+      return items.length ? `<ul class="contact-items">${items.map(item => `<li>${item}</li>`).join("")}</ul>` : "";
+    }
+
+    const closing = () => `<section class="closing" id="contact"><h2 class="section-title">${t("contact")}</h2>${contacts()}</section>`;
+    const footer = () => localize(profile.footerNote) || watermark ? `<footer class="site-footer">${localize(profile.footerNote) ? `<p>${escape(localize(profile.footerNote))}</p>` : ""}${watermark ? `<p class="watermark">${escape(localize(watermark))}</p>` : ""}</footer>` : "";
+
+    function printContent() {
+      const lines = ["email", "wechat", "website"].map(key => {
+        const value = key === "website" ? safeLink(contact[key]) : string(contact[key]).trim();
+        return value ? t(key) + " " + escape(value) : "";
+      }).filter(Boolean);
+      return `<h1>${name()}</h1><p><strong>${text(profile, "@role")}</strong> ${text(profile, "@location")}</p>
+        ${lines.length ? `<p>${lines.join(" · ")}</p>` : ""}<p class="bio">${text(profile, "@bio")}</p>${resume(true)}
+        ${projects.length ? `<section><h2>${t("work")}</h2><ul>${projects.map(project =>
+          `<li class="print-project"><h3>${text(project, "title")} <small>${text(project, "year")}</small></h3><p>${text(project, "summary")}</p><p>${text(project, "impact")}</p></li>`).join("")}</ul></section>` : ""}
+        ${footer()}`;
+    }
+
+    const ui = { state, profile, projects, t, raw, text, name, escape, localize, pad, position, icon, avatar, cover, press, controls, brand,
+      intro, availability, metrics, projectButton, card, sectionTitle, tags, resume, copyButton, contacts, closing, footer, categories, categoryIndices,
+      get language() { return language; } };
+
+    function mount(layout) {
+      if (!layout.mount) return;
+      const lifecycle = new AbortController();
+      mounted = lifecycle;
+      const { signal } = lifecycle;
+      const find = selector => page.querySelector(selector);
+      const all = selector => Array.from(page.querySelectorAll(selector));
+      const reduced = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+      const listen = (target, type, handler, options) => target?.addEventListener(type, handler, { ...options, signal });
+      const click = (selector, handler) => listen(page, "click", event => {
+        const control = event.target.closest(selector);
+        if (control) handler(control, event);
+      });
+      function animate(draw) {
+        draw(0);
+        if (reduced) return;
+        let frame;
+        let start;
+        let last = -100;
+        const tick = time => {
+          start ??= time;
+          if (time - last > 30) {
+            draw(time - start);
+            last = time;
+          }
+          frame = window.requestAnimationFrame(tick);
+        };
+        frame = window.requestAnimationFrame(tick);
+        signal.addEventListener("abort", () => window.cancelAnimationFrame(frame), { once: true });
+      }
+      function timer(update, interval) {
+        update();
+        const timeout = window.setInterval(update, interval);
+        signal.addEventListener("abort", () => window.clearInterval(timeout), { once: true });
+      }
+      function canvas(element) {
+        const ctx = element?.getContext?.("2d");
+        if (!ctx) return null;
+        return () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, element.clientWidth);
+          const h = Math.max(1, element.clientHeight);
+          const width = Math.round(w * dpr);
+          const height = Math.round(h * dpr);
+          if (element.width !== width || element.height !== height) {
+            element.width = width;
+            element.height = height;
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          return { ctx, w, h };
+        };
+      }
+      layout.mount({ find, all, listen, click, animate, timer, canvas, reduced, openProject, openContact,
+        openDialog: () => dialog.open, changeLanguage, copy: copyValue, print: () => window.print() });
+    }
+
+    function render(focusSelector = "") {
+      mounted?.abort();
+      document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+      document.body.dataset.appearance = appearance;
+      const role = localize(profile.role);
+      document.title = [localize(profile.name) || t("portfolio"), role].filter(Boolean).join(" · ");
+      const layout = makeLayout(ui);
+      page.innerHTML = `<a class="skip" href="#main">${t("skip")}</a>` + layout.render();
+      printSheet.innerHTML = printContent();
+      mount(layout);
+      if (focusSelector) page.querySelector(focusSelector)?.focus({ preventScroll: true });
+    }
+
+    function renderDetails() {
+      const [kind, value] = detail;
+      const project = projects[value];
+      const url = kind === "project" ? safeLink(project?.link) : "";
+      const part = (key, field) => raw(project, field)
+        ? `<section class="detail-part"><h3>${t(key)}</h3><p>${text(project, field)}</p></section>` : "";
+      const content = kind === "contact" ? `<h2 id="detail-title">${t(value)}</h2><p>${escape(contact[value])}</p>${copyButton(value, false)}<p class="dialog-status" data-dialog-status role="status"></p>` :
+        `${cover(project)}<p class="meta"><span>${text(project, "category")}</span><span>${text(project, "year")}</span></p>
+          <h2 id="detail-title">${text(project, "title") || t("caseStudy")}</h2><p class="muted">${text(project, "summary")}</p>
+          ${part("details", "detail")}${part("impact", "impact")}${tags(project?.tags)}
+          ${url ? `<a class="btn" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${t("visit")}${icon("external")}</a>` : ""}`;
+      dialog.innerHTML = `<div class="drawer-top"><span>${t(kind === "project" ? "caseStudy" : value)}</span>${controls(false, true)}</div><div class="detail">${content}</div>`;
+    }
+
+    function openDetails(request, trigger) {
+      detail = request;
+      restoreFocus = trigger;
+      renderDetails();
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+      dialog.querySelector('[data-action="close"]')?.focus({ preventScroll: true });
+    }
+
+    function openProject(index, trigger) {
+      if (Number.isInteger(index) && index >= 0 && index < projects.length) openDetails(["project", index], trigger);
+    }
+
+    function openContact(key, trigger) {
+      if (["email", "wechat"].includes(key) && string(contact[key]).trim()) openDetails(["contact", key], trigger);
+    }
+
+    function showCopyResult() {
+      if (!copyResult) return;
+      const { value, success, isContact } = copyResult;
+      const message = success ? t("copied") : t("copyFailed") + ". " + t("manualCopy");
+      toast.textContent = isContact || !success ? message + " · " + value : message;
+      toast.hidden = false;
+      const status = dialog.open && dialog.querySelector("[data-dialog-status]");
+      if (status) status.textContent = message;
+    }
+
+    async function copyValue(value, isContact = false) {
+      if (!string(value).trim()) return;
+      let success = false;
+      try {
+        await navigator.clipboard.writeText(value);
+        success = true;
+      } catch {
+        const previousFocus = document.activeElement;
+        const field = document.createElement("textarea");
+        field.className = "copy-fallback";
+        field.value = value;
+        field.readOnly = true;
+        (dialog.open ? dialog : document.body).append(field);
+        field.select();
+        try {
+          success = document.execCommand("copy");
+        } catch {
+          success = false;
+        } finally {
+          field.remove();
+          previousFocus?.focus({ preventScroll: true });
+        }
+      }
+      window.clearTimeout(toastTimer);
+      copyResult = { value, success, isContact };
+      showCopyResult();
+      toastTimer = window.setTimeout(() => {
+        toast.hidden = true;
+        copyResult = null;
+      }, 3900);
+    }
+
+    function changeLanguage(focusSelector) {
+      const modal = dialog.open;
+      const scroll = modal ? dialog.scrollTop : 0;
+      language = language === "zh" ? "en" : "zh";
+      render(modal ? "" : focusSelector);
+      if (modal) {
+        renderDetails();
+        dialog.scrollTop = scroll;
+        dialog.querySelector('[data-action="language"]')?.focus({ preventScroll: true });
+      }
+      showCopyResult();
+    }
+
+    function action(button) {
+      switch (button.dataset.action) {
+        case "language": changeLanguage('[data-action="language"]'); break;
+        case "appearance":
+          appearance = appearance === "light" ? "dark" : "light";
+          document.body.dataset.appearance = appearance;
+          button.innerHTML = icon(appearance === "light" ? "moon" : "sun");
+          button.setAttribute("aria-label", t(appearance === "light" ? "dark" : "light"));
+          button.title = t(appearance === "light" ? "dark" : "light");
+          break;
+        case "print": window.print(); break;
+        case "close": dialog.close(); break;
+      }
+    }
+
+    function handleClick(event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.action) action(button);
+      else if (button.dataset.project !== undefined) openProject(Number(button.dataset.project), button);
+      else if (["email", "wechat"].includes(button.dataset.copy)) void copyValue(string(contact[button.dataset.copy]), true);
+    }
+
+    page.addEventListener("click", handleClick);
+    let fromBackdrop = false;
+    dialog.addEventListener("pointerdown", event => { fromBackdrop = event.target === dialog; });
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog && fromBackdrop) dialog.close();
+      else handleClick(event);
+    });
+    dialog.addEventListener("close", () => {
+      if (dialog.open || !detail) return;
+      const selector = detail[0] === "project" ? `[data-project="${detail[1]}"]:not([hidden])` : "[data-wechat-card]";
+      const replacement = restoreFocus?.id ? document.getElementById(restoreFocus.id) : page.querySelector(selector);
+      const opener = restoreFocus?.isConnected ? restoreFocus : replacement;
+      (opener || page.querySelector('[data-action="language"]'))?.focus({ preventScroll: true });
+      detail = null;
+    });
+    render();
+  })(JSON.parse("{\"profile\":{\"theme\":\"saas-launch\",\"defaultLang\":\"zh\",\"accentColor\":\"#34765b\",\"avatarDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22320%22%20viewBox%3D%220%200%20320%20320%22%3E%3Crect%20width%3D%22320%22%20height%3D%22320%22%20fill%3D%22%23f4da6f%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3Cpattern%20id%3D%22weave%22%20width%3D%2213%22%20height%3D%2213%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%2013%2013%200%22%20stroke%3D%22%23574017%22%20opacity%3D%22.15%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M0%200h320v320H0z%22%20fill%3D%22url(%23weave)%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22160%22%20r%3D%22121%22%20fill%3D%22%23222b27%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22160%22%20r%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23f8e6ab%22%20stroke-dasharray%3D%222%205%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22m160%2073%2087%2087-87%2087-87-87Z%22%20fill%3D%22%23df6e4a%22%2F%3E%3Cpath%20d%3D%22m160%2073%2046%2087-46%2087-46-87Z%22%20fill%3D%22%23f4d982%22%2F%3E%3Cpath%20d%3D%22m73%20160%2087-38%2087%2038-87%2038Z%22%20fill%3D%22%238da88f%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22m160%20105%2017%2038%2038%2017-38%2017-17%2038-17-38-38-17%2038-17Z%22%20fill%3D%22%23222b27%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22160%22%20r%3D%229%22%20fill%3D%22%23fef1be%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M160%2024v29m0%20214v29M24%20160h29m214%200h29%22%20stroke%3D%22%23343931%22%2F%3E%3C%2Fsvg%3E\",\"availableForWork\":true,\"availabilityText\":{\"zh\":\"接受 AI 工具、品牌网站与互动体验委托\",\"en\":\"Taking on AI tools, brand sites and interactive experiences\"},\"name\":{\"zh\":\"峦点工作室\",\"en\":\"Ridgepoint Studio\"},\"role\":{\"zh\":\"独立 AI 创意工程工作室\",\"en\":\"Independent AI and creative engineering studio\"},\"tagline\":{\"zh\":\"把难以演示的创意，做成可以交付的产品。\",\"en\":\"We turn ideas that are hard to demo into products you can ship.\"},\"bio\":{\"zh\":\"我们是一支结合产品设计、全栈工程与现场影像的跨职能团队。从可交互试验到源码、部署和培训，用明确的交付检查贯穿整个合作。\",\"en\":\"We combine product design, full-stack engineering and installation work. Clear acceptance criteria guide each engagement, from a working experiment to source, deployment and training.\"},\"location\":{\"zh\":\"上海 / 成都 · 远程优先\",\"en\":\"Shanghai / Chengdu · Remote first\"},\"metrics\":[{\"value\":\"14\",\"labelZh\":\"上线交付\",\"labelEn\":\"Shipped projects\"},{\"value\":\"5\",\"labelZh\":\"长期合作团队\",\"labelEn\":\"Returning teams\"},{\"value\":\"2–6\",\"labelZh\":\"典型交付周数\",\"labelEn\":\"Typical delivery (weeks)\"}],\"projects\":[{\"id\":\"frameflow\",\"year\":\"2026\",\"categoryZh\":\"影像工具\",\"categoryEn\":\"Film tooling\",\"titleZh\":\"Frameflow 审片台\",\"titleEn\":\"Frameflow Review\",\"summaryZh\":\"面向短片制作团队的素材、时间线与批注管理工具。\",\"summaryEn\":\"A workspace for footage, timelines and review notes on short-form film.\",\"detailZh\":\"让每条批注绑定到文件版本、镜头和时间位置。项目导出时附媒体清单和审片记录，以便交给制片或后期继续。\",\"detailEn\":\"Every note is tied to a file version, shot and time position. Exports include the media manifest and review history for the producer or post team.\",\"impactZh\":\"两支制作团队在三个项目中完成审片与版本交接。\",\"impactEn\":\"Two production teams piloted review and version handoff across three projects.\",\"tags\":[\"Media Tooling\",\"TypeScript\",\"Offline Exports\"],\"link\":\"\",\"coverDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%20viewBox%3D%220%200%20960%20540%22%3E%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22%23202723%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3Cpattern%20id%3D%22dot%22%20width%3D%2217%22%20height%3D%2217%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Ccircle%20cx%3D%221%22%20cy%3D%221%22%20r%3D%221%22%20fill%3D%22%23c0c1a3%22%20opacity%3D%22.3%22%2F%3E%3C%2Fpattern%3E%3ClinearGradient%20id%3D%22film%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23e2a45e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23632d3f%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22url(%23dot)%22%2F%3E%3Crect%20x%3D%2290%22%20y%3D%2261%22%20width%3D%22780%22%20height%3D%22418%22%20rx%3D%2216%22%20fill%3D%22%23121714%22%20stroke%3D%22%23889485%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M91%20113h778M289%20114v364%22%20stroke%3D%22%23535e56%22%2F%3E%3Cpath%20d%3D%22M118%20143h145v42H118zM118%20206h145v42H118zM118%20269h145v42H118z%22%20fill%3D%22%232a3732%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22318%22%20y%3D%22141%22%20width%3D%22523%22%20height%3D%22224%22%20rx%3D%229%22%20fill%3D%22url(%23film)%22%2F%3E%3Ccircle%20cx%3D%22694%22%20cy%3D%22222%22%20r%3D%2245%22%20fill%3D%22%23fcd08a%22%2F%3E%3Cpath%20d%3D%22M318%20332%20436%20255l117%2052%2085-34%2074%2028%2050-39%2079%2043v60H318Z%22%20fill%3D%22%234f3038%22%2F%3E%3Cpath%20d%3D%22m318%20351%20142-54%20109%2042%20114-55%20158%2057v24H318Z%22%20fill%3D%22%23242829%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M318%20398h511m-511%2027h511m-511%2025h511%22%20stroke%3D%22%2352574d%22%2F%3E%3Cpath%20d%3D%22M321%20398h168m12%200h79m6%200h217M345%20425h160m20%200h241%22%20stroke%3D%22%23bba274%22%20stroke-width%3D%228%22%2F%3E%3Cpath%20d%3D%22M619%20384v79%22%20stroke%3D%22%23faad78%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%20%20%3Ctext%20x%3D%22119%22%20y%3D%2293%22%20font-family%3D%22monospace%22%20font-size%3D%2219%22%20fill%3D%22%23e4e9cc%22%3EFRAMEFLOW%20%2F%20EDIT%20DAILIES%3C%2Ftext%3E%3C%2Fsvg%3E\",\"coverGradient\":\"linear-gradient(135deg,#202723,#633b41,#d19c68)\"},{\"id\":\"paper-bridge\",\"year\":\"2026\",\"categoryZh\":\"AI 自动化\",\"categoryEn\":\"AI automation\",\"titleZh\":\"Paper Bridge\",\"titleEn\":\"Paper Bridge\",\"summaryZh\":\"把供应商 PDF 转成可追溯、可人工确认的报价记录。\",\"summaryEn\":\"Turns supplier PDFs into traceable quote records ready for human confirmation.\",\"detailZh\":\"输出字段带页码定位和置信信息。复核界面保留对照原稿，导入与导出支持断点续作。\",\"detailEn\":\"Extracted fields carry page references and confidence. Reviewers see the source side by side, and both import and export can resume after interruptions.\",\"impactZh\":\"完成三个模板族的实样测试与交接培训。\",\"impactEn\":\"Tested samples from three template families and trained the handoff team.\",\"tags\":[\"Document AI\",\"Review UX\",\"Data Pipelines\"],\"link\":\"\",\"coverDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%20viewBox%3D%220%200%20960%20540%22%3E%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22%23abc0d7%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23cfdfef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23718aab%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22s%22%3E%3CfeDropShadow%20dx%3D%221%22%20dy%3D%2212%22%20stdDeviation%3D%2215%22%20flood-color%3D%22%23333c58%22%20flood-opacity%3D%22.35%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22732%22%20cy%3D%22297%22%20r%3D%22187%22%20fill%3D%22none%22%20stroke%3D%22%23dfedf9%22%2F%3E%3Ccircle%20cx%3D%22732%22%20cy%3D%22297%22%20r%3D%22157%22%20fill%3D%22none%22%20stroke%3D%22%23dfedf9%22%2F%3E%0A%20%20%20%20%20%20%3Cg%20transform%3D%22translate(158%2089)%20rotate(-8%20200%20180)%22%20filter%3D%22url(%23s)%22%3E%3Cpath%20d%3D%22M0%200h306l66%2066v276H0Z%22%20fill%3D%22%23f3eddf%22%2F%3E%3Cpath%20d%3D%22M306%200v66h66%22%20fill%3D%22%23d8c9b1%22%2F%3E%3Cpath%20d%3D%22M35%2091h258m-258%2037h194m-194%2062h273m-273%2032h273m-273%2032h235m-235%2032h159%22%20stroke%3D%22%23738396%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M33%20171h277v99H33z%22%20fill%3D%22none%22%20stroke%3D%22%23e38264%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%2235%22%20y%3D%2262%22%20font-family%3D%22monospace%22%20font-size%3D%2223%22%20fill%3D%22%2335465f%22%3ESOURCE%20RECORD%3C%2Ftext%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Cg%20transform%3D%22translate(562%20177)%20rotate(8%20128%20110)%22%20filter%3D%22url(%23s)%22%3E%3Crect%20width%3D%22263%22%20height%3D%22231%22%20rx%3D%2213%22%20fill%3D%22%23273957%22%2F%3E%3Cpath%20d%3D%22M22%2056h219m-219%2040h219m-219%2040h219m-219%2040h219m-80-120v120%22%20stroke%3D%22%238daace%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22m180%20118%209%209%2019-20m-28%2052%209%209%2019-20%22%20stroke%3D%22%23f1ab7a%22%20stroke-width%3D%223%22%20fill%3D%22none%22%2F%3E%3Ctext%20x%3D%2225%22%20y%3D%2237%22%20font-family%3D%22monospace%22%20font-size%3D%2217%22%20fill%3D%22%23e1eaf7%22%3EVERIFIED%20FIELDS%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E\",\"coverGradient\":\"linear-gradient(135deg,#abc0d7,#526e91)\"},{\"id\":\"lobby-light\",\"year\":\"2025\",\"categoryZh\":\"现场体验\",\"categoryEn\":\"Installation\",\"titleZh\":\"大厅的光\",\"titleEn\":\"Lobby Light\",\"summaryZh\":\"为共享空间设计一段随过往人流缓慢变化的投影。\",\"summaryEn\":\"A projection for a shared space that slowly responds to passing visitors.\",\"detailZh\":\"现场采集区域人数，不记录身份。依据白天与夜间亮度做两套色调，并加入设备断电后的自动恢复。\",\"detailEn\":\"On-site sensing counts occupancy without recording identities. We graded separate day and night looks and added automatic recovery after power interruptions.\",\"impactZh\":\"交付可本地运行的放映程序、维护手册和两组视觉主题。\",\"impactEn\":\"Delivered a locally running player, a maintenance manual and two visual themes.\",\"tags\":[\"Projection\",\"TouchDesigner\",\"Installation\"],\"link\":\"\",\"coverDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%20viewBox%3D%220%200%20960%20540%22%3E%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22%23392740%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22hall%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23251d3c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23814e59%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22flare%22%3E%3Cstop%20stop-color%3D%22%23ffd383%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffd383%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22url(%23hall)%22%2F%3E%3Cellipse%20cx%3D%22496%22%20cy%3D%22293%22%20rx%3D%22380%22%20ry%3D%22223%22%20fill%3D%22url(%23flare)%22%20opacity%3D%22.65%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M0%200%20394%20182v154L0%20540Zm960%200L566%20182v154l394%20204Z%22%20fill%3D%22%232a243d%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a16d74%22%20opacity%3D%22.62%22%3E%3Cpath%20d%3D%22M0%2097%20394%20220M0%20240l394%2026M0%20419l394-111M960%2097%20566%20220m394%2020-394%2026m394%20153L566%20308M158%20540l290-212m359%20212L514%20327m-264%2098h462M145%20500h670%22%2F%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M392%20180h176v158H392z%22%20fill%3D%22%23f7af72%22%2F%3E%3Cpath%20d%3D%22m410%20306%2052-85%2041%2058%2025-28%2026%2056Z%22%20fill%3D%22%23a75462%22%2F%3E%3Ccircle%20cx%3D%22522%22%20cy%3D%22224%22%20r%3D%2220%22%20fill%3D%22%23ffe2ac%22%2F%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22%23211e33%22%3E%3Cpath%20d%3D%22M344%20540v-103q8-31%2042-21%2016%207%2018%2025v99m134%200v-117q11-27%2036-21%2020%207%2024%2030v108%22%2F%3E%3Ccircle%20cx%3D%22375%22%20cy%3D%22392%22%20r%3D%2227%22%2F%3E%3Ccircle%20cx%3D%22568%22%20cy%3D%22377%22%20r%3D%2224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\",\"coverGradient\":\"linear-gradient(135deg,#392740,#986167,#dfab71)\"},{\"id\":\"handoff-grid\",\"year\":\"2025\",\"categoryZh\":\"业务系统\",\"categoryEn\":\"Internal tools\",\"titleZh\":\"交付看板\",\"titleEn\":\"Handoff Grid\",\"summaryZh\":\"为创意外包团队串联需求确认、样稿、审批与最终交付。\",\"summaryEn\":\"Connects briefs, proofs, approval and final delivery for creative vendors.\",\"detailZh\":\"把确认记录按客户、项目与版本绑定。交付包从已批准资源生成，并附来源和授权说明。\",\"detailEn\":\"Approval records are attached to a client, project and version. Delivery packages are assembled from approved assets with provenance and license notes.\",\"impactZh\":\"覆盖五种订单类型，交付可按版本回查。\",\"impactEn\":\"Covered five order types and enabled versioned delivery lookup.\",\"tags\":[\"Service Design\",\"Workflow Automation\",\"Audit Trails\"],\"link\":\"\",\"coverDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%20viewBox%3D%220%200%20960%20540%22%3E%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22%23d8e3cb%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2228%22%20height%3D%2228%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%200h28v28%22%20fill%3D%22none%22%20stroke%3D%22%23537257%22%20opacity%3D%22.24%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22url(%23grid)%22%2F%3E%3Crect%20x%3D%2283%22%20y%3D%2272%22%20width%3D%22794%22%20height%3D%22396%22%20rx%3D%2215%22%20fill%3D%22%23eaf0d9%22%20stroke%3D%22%23416354%22%2F%3E%3Cpath%20d%3D%22M83%20137h794m-542%200v331m270-331v331%22%20stroke%3D%22%2374937e%22%2F%3E%0A%20%20%20%20%20%20%3Cg%20font-family%3D%22monospace%22%20fill%3D%22%23284d43%22%3E%3Ctext%20x%3D%22113%22%20y%3D%22112%22%20font-size%3D%2222%22%3EHANDOFF%20GRID%20%2F%20DELIVERY%20BOARD%3C%2Ftext%3E%3Ctext%20x%3D%22113%22%20y%3D%22176%22%20font-size%3D%2217%22%3EIN%20PRODUCTION%3C%2Ftext%3E%3Ctext%20x%3D%22365%22%20y%3D%22176%22%20font-size%3D%2217%22%3EIN%20REVIEW%3C%2Ftext%3E%3Ctext%20x%3D%22635%22%20y%3D%22176%22%20font-size%3D%2217%22%3EAPPROVED%3C%2Ftext%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22%23fbf5e4%22%20stroke%3D%22%23789783%22%3E%3Crect%20x%3D%22112%22%20y%3D%22198%22%20width%3D%22194%22%20height%3D%2293%22%20rx%3D%229%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22308%22%20width%3D%22194%22%20height%3D%2297%22%20rx%3D%229%22%2F%3E%3Crect%20x%3D%22365%22%20y%3D%22198%22%20width%3D%22207%22%20height%3D%2293%22%20rx%3D%229%22%2F%3E%3Crect%20x%3D%22635%22%20y%3D%22198%22%20width%3D%22210%22%20height%3D%2293%22%20rx%3D%229%22%2F%3E%3Crect%20x%3D%22635%22%20y%3D%22308%22%20width%3D%22210%22%20height%3D%2297%22%20rx%3D%229%22%2F%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M130%20223h108m-108%20110h135m118-110h138m130%200h137m-137%20110h137%22%20stroke%3D%22%2348695b%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M131%20259h60m-60%20110h49m203-110h66m203%200h66m-66%20110h66%22%20stroke%3D%22%23acb89a%22%20stroke-width%3D%229%22%2F%3E%3Cpath%20d%3D%22m797%20254%208%208%2017-16m-25%20118%208%208%2017-16%22%20stroke%3D%22%234d8b70%22%20stroke-width%3D%223%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E\",\"coverGradient\":\"linear-gradient(135deg,#d8e3cb,#6b9783)\"}],\"experience\":[{\"period\":\"2024–\",\"orgZh\":\"峦点工作室\",\"orgEn\":\"Ridgepoint Studio\",\"titleZh\":\"联合创办 / 项目交付\",\"titleEn\":\"Founding team / delivery\",\"descZh\":\"为客户交付创意工具、业务系统与现场体验。\",\"descEn\":\"Ship creative tooling, business systems and installations for clients.\"},{\"period\":\"2021–2024\",\"orgZh\":\"双向制作\",\"orgEn\":\"Duplex Production\",\"titleZh\":\"创意技术团队\",\"titleEn\":\"Creative technology team\",\"descZh\":\"负责展览交互、影像工具和现场实施。\",\"descEn\":\"Built exhibition interaction, film tooling and on-site systems.\"},{\"period\":\"2019–2021\",\"orgZh\":\"折枝设计\",\"orgEn\":\"Foldline Design\",\"titleZh\":\"产品工程团队\",\"titleEn\":\"Product engineering team\",\"descZh\":\"设计并实现运营平台与视觉原型。\",\"descEn\":\"Designed and implemented operations platforms and visual prototypes.\"}],\"education\":[{\"period\":\"2015–2019\",\"schoolZh\":\"工作室联合创办人教育背景\",\"schoolEn\":\"Founders’ academic background\",\"degreeZh\":\"数字媒体艺术 / 软件工程\",\"degreeEn\":\"Digital Media Arts / Software Engineering\"}],\"skills\":[{\"groupZh\":\"AI 工具与自动化\",\"groupEn\":\"AI tooling and automation\",\"items\":[\"Python\",\"Computer Vision\",\"Workflow Design\"]},{\"groupZh\":\"产品与网站\",\"groupEn\":\"Products and websites\",\"items\":[\"TypeScript\",\"React\",\"Figma\"]},{\"groupZh\":\"影像与互动\",\"groupEn\":\"Film and interaction\",\"items\":[\"TouchDesigner\",\"Canvas\",\"Projection Mapping\"]}],\"contact\":{\"email\":\"work@ridgepoint.example\",\"wechat\":\"ridgepoint-demo\",\"github\":\"https://example.com/ridgepoint/code\",\"xiaohongshu\":\"https://example.com/ridgepoint/notes\",\"linkedin\":\"https://example.com/ridgepoint/profile\",\"website\":\"https://example.com/ridgepoint\"},\"footerNote\":{\"zh\":\"工作室、项目与联系方式均为示范。\",\"en\":\"Sample studio with fictional projects and contact information.\"},\"watermarkEnabled\":false},\"language\":\"zh\",\"watermark\":null}"), function launch(ui) {
+    const { state, projects, profile, text, t, name, brand, controls, icon, press, cover, projectButton, metrics, availability, contacts, resume, footer } = ui;
+    const skills = (Array.isArray(profile.skills) ? profile.skills : []).slice(0, 3);
+    const hero = text(profile, "@tagline") || name();
+    state.browser ??= 0;
+    const tab = () => {
+      const project = projects[state.browser];
+      return `${cover(project)}<div class="browser-case"><span class="meta">${text(project, "category")}</span><h3>${text(project, "title")}</h3>
+        <p>${text(project, "summary")}</p>${projectButton(state.browser, t("caseStudy"), "external")}</div>`;
+    };
+    const questions = [["faqBrief", "faqBriefA"], ["faqWork", "faqWorkA"], ["faqDelivery", "faqDeliveryA"]];
+    return {
+      render: () => `<header class="wrap mast saas-mast">${brand()}<nav class="nav">${projects.length ? `<a href="#work">${t("work")}</a>` : ""}${skills.length ? `<a href="#services">${t("services")}</a>` : ""}<a href="#contact">${t("contact")}</a></nav>${controls()}</header>
+        <main class="wrap" id="main" tabindex="-1"><section class="launch-hero"><h1>${hero}</h1><p class="role">${text(profile, "@role")}</p><p class="bio">${text(profile, "@bio")}</p>
+        <div class="actions"><a class="btn primary" href="#contact">${t("enquire")}${icon("east")}</a>${projects.length ? `<a class="btn" href="#work">${t("work")}</a>` : ""}</div></section>
+        ${projects.length ? `<section class="mock-section" id="work" aria-label="${t("projectsPreview")}"><div class="browser-frame"><div class="browser-chrome" aria-hidden="true"><span class="browser-dots"><i></i><i></i><i></i></span><span class="browser-address">/work</span><span>↗</span></div>
+          <div class="browser-tabs" role="group" aria-label="${t("projectsPreview")}">${projects.map((project, i) => press("browser", i, text(project, "title"), i === state.browser)).join("")}</div>
+          <div class="browser-view" data-browser-panel aria-live="polite">${tab()}</div></div></section>` : ""}
+        ${skills.length ? `<section class="launch-services" id="services"><h2 class="section-title">${t("services")}</h2><div class="launch-service-grid">${skills.map((group, i) => `<article class="service">
+          ${icon(["spark", "grid", "zoom"][i])}<h3>${text(group, "group")}</h3><p>${Array.isArray(group?.items) ? group.items.map(ui.escape).join(" / ") : ""}</p></article>`).join("")}</div></section>` : ""}
+        ${Array.isArray(profile.metrics) && profile.metrics.length ? `<section class="launch-proof"><h2 class="section-title">${t("results")}</h2>${metrics()}</section>` : ""}
+        <div class="launch-bottom"><section class="launch-cta" id="contact"><h2 class="section-title">${t("enquire")}</h2>${availability()}${contacts()}</section>
+          <section class="launch-faq"><h2>${t("faq")}</h2>${questions.map(([question, answer]) => `<details name="launch-faq"><summary>${t(question)}</summary><p>${t(answer)}</p></details>`).join("")}</section></div>
+        <details class="launch-resume"><summary>${t("resume")}</summary>${resume()}</details>${footer()}</main>`,
+      mount({ find, all, click }) {
+        click("[data-browser]", button => {
+          state.browser = Number(button.dataset.browser);
+          all("[data-browser]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+          find("[data-browser-panel]").innerHTML = tab();
+          button.scrollIntoView({ block: "nearest", inline: "nearest" });
+        });
+      },
+    };
+  }, function escapeHtml(value) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(value ?? "").replace(/[&<>"']/g, character => entities[character]);
+  });
+</script>
+</body>
+</html>

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>CineFolio Pro Studio · 作品集编辑器</title>
+<title>CineFolio Pro Studio 2.0 · 作品集编辑器</title>
 <style>
   :root{
-    color-scheme:dark;--base:#101111;--pane:#161817;--field:#1d201e;--stage:#222523;
-    --line:#303430;--text:#f1eee7;--muted:#a9afa7;--olive:#dbefaf;--alert:#ffd698;
+    color-scheme:dark;--base:#10121b;--pane:#171a25;--field:#202431;--stage:#1a1d28;
+    --line:#343848;--text:#f6f3fc;--muted:#b1b4c4;--focus:#f7e192;--alert:#ffd698;
     font:400 14px/1.5 "Avenir Next","PingFang SC","Microsoft YaHei",system-ui,sans-serif
   }
   *,*::before,*::after{box-sizing:border-box}
@@ -18,51 +18,58 @@
   button{cursor:pointer}
   button:disabled{cursor:default;opacity:.38}
   a{color:inherit}
-  :focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
   [hidden]{display:none!important}
   .app{height:100vh;height:100dvh;min-height:580px;display:flex;flex-direction:column}
   .top{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;min-height:67px;padding:10px 22px;border-bottom:1px solid var(--line)}
   .identity,.actions,.controls,.status,.brand{display:flex;align-items:center;gap:8px;min-width:0}
   .brand{white-space:nowrap;font-weight:750;font-size:16px;letter-spacing:-.035em}
-  .mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid #515b46;border-radius:8px;color:var(--olive);background:#252c23;font:650 11px/1 system-ui;letter-spacing:-.06em}
-  .identity{gap:12px}.brand small{font-size:10px;letter-spacing:.05em;color:var(--olive);align-self:flex-start;margin-top:4px}
+  .mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid #504a40;border-radius:8px;color:var(--focus);background:#2a251b;font:650 11px/1 system-ui;letter-spacing:-.06em}
+  .identity{gap:12px}.brand small{font-size:10px;letter-spacing:.05em;color:var(--focus);align-self:flex-start;margin-top:4px}
   .studio-name{border-left:1px solid var(--line);padding-left:12px;color:var(--muted);white-space:nowrap;font-size:12px}
   .actions{justify-content:flex-end;flex-wrap:wrap}.status{justify-content:center;color:var(--muted);font-size:12px;min-height:18px}
-  .status::before,.live::before{content:"";width:6px;height:6px;flex:none;background:#9db88a;border-radius:50%}
+  .status::before,.live::before{content:"";width:6px;height:6px;flex:none;background:#a2d2bd;border-radius:50%}
   .status[data-warning]::before{background:var(--alert)}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid #3a3f3a;background:#242724;border-radius:7px;padding:6px 11px;white-space:nowrap;text-decoration:none;font-size:12px;font-weight:650;line-height:1.2}
-  .btn:hover:not(:disabled){background:#323830;border-color:#717c6d}
-  .btn.primary{background:var(--olive);color:#172011;border-color:var(--olive);padding-inline:15px}
-  .btn.primary:hover:not(:disabled){background:#edffd1;border-color:#edffd1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid #414556;background:#252936;border-radius:7px;padding:6px 11px;white-space:nowrap;text-decoration:none;font-size:12px;font-weight:650;line-height:1.2}
+  .btn:hover:not(:disabled){background:#34394b;border-color:#7c8198}
+  .btn.primary{background:var(--focus);color:#211a11;border-color:var(--focus);padding-inline:15px}
+  .btn.primary:hover:not(:disabled){background:#fff0b2;border-color:#fff0b2}
   .btn.quiet{background:transparent}
   .btn.compact{min-height:29px;padding:5px 8px;font-size:11px}
   .demo-bar{margin:0;padding:8px 22px;background:#f2d79e;color:#241b10;font-size:12px;line-height:1.55}
   .demo-bar a{font-weight:750;margin-left:8px;white-space:nowrap}
-  .workbench{min-height:0;flex:1;display:grid;grid-template-columns:minmax(330px,392px) minmax(0,1fr)}
+  .workbench{min-height:0;flex:1;display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr)}
+  .editor-scroll{min-height:0;overflow:auto;flex:1;scrollbar-color:#535870 transparent}
   .editor{background:var(--pane);display:flex;min-height:0;flex-direction:column;border-right:1px solid var(--line)}
-  .config{padding:20px 19px 17px;display:grid;gap:12px;border-bottom:1px solid var(--line)}
+  .config{padding:15px 19px 13px;display:grid;gap:9px;border-bottom:1px solid var(--line)}
   .config h1,.preview-top h2,.panel h2{margin:0;font-weight:650;letter-spacing:-.035em}
   .config h1{font-size:20px}.config-head,.panel-head,.preview-top,.form-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .switches{display:flex;flex-wrap:wrap;gap:6px}
-  .switches label{display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 8px;min-height:30px;border:1px solid var(--line);border-radius:6px;color:#d0d6cf;font-size:11px}
-  input[type=checkbox]{accent-color:var(--olive);margin:0;width:13px;height:13px}
+  .switches label{display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 8px;min-height:30px;border:1px solid var(--line);border-radius:6px;color:#d7d8e4;font-size:11px}
+  input[type=checkbox]{accent-color:var(--focus);margin:0;width:13px;height:13px}
   .filters,.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .theme-choice{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:7px 3px;min-height:34px;font-size:11px;line-height:1.25}
-  .theme-choice[aria-pressed=true]{border-color:#72835f;background:#2a3426;color:var(--olive)}
-  .theme-choice:hover{border-color:#798476}
+  .theme-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .theme-head select{width:auto;max-width:70%;padding:4px 7px;min-height:27px;font-size:11px}
+  .theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .theme-choice{display:grid;grid-template-columns:4px minmax(0,1fr);gap:8px;align-items:center;min-width:0;min-height:39px;padding:4px 7px;background:var(--field);border:1px solid var(--line);border-radius:5px;text-align:left;line-height:1.15}
+  .theme-choice::before{content:"";width:3px;height:21px;border-radius:4px;background:var(--theme-accent)}
+  .theme-choice strong,.theme-choice small{display:block;overflow-wrap:anywhere}
+  .theme-choice strong{font-size:11px}.theme-choice small{margin-top:2px;color:var(--muted);font-size:10px}
+  .theme-choice[aria-pressed=true]{border-color:var(--focus);background:#322c24;color:var(--focus)}
+  .theme-choice:hover{border-color:#9b9fb5}
+  .theme-description{margin:6px 0 0;color:var(--muted);font-size:11px;min-height:1.5em}
   .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 17px;border-bottom:1px solid var(--line)}
   .tabs button{background:none;border:none;border-bottom:2px solid transparent;padding:12px 2px 10px;color:var(--muted);font-size:12px;font-weight:650}
-  .tabs button[aria-selected=true]{color:var(--olive);border-bottom-color:var(--olive)}
+  .tabs button[aria-selected=true]{color:var(--focus);border-bottom-color:var(--focus)}
   .tabs button:hover{color:var(--text)}
-  .panel-scroll{flex:1;overflow:auto;min-height:0;scrollbar-color:#515751 transparent}
+  .panel-scroll{min-height:0}
   .panel{padding:16px 19px 22px;display:grid;gap:13px;min-width:0}
   .panel h2{font-size:16px}.panel h3{margin:0;font-size:13px;font-weight:650}
   .panel p{margin:0;color:var(--muted);font-size:11px}
   .field{display:grid;gap:4px;align-content:start;min-width:0}
   .field.full{grid-column:1/-1}
-  .field>span,.field-label{font-size:11px;color:#bbc3b9;font-weight:600}
-  input:not([type=checkbox]),select,textarea{width:100%;min-width:0;background:var(--field);border:1px solid #353b35;border-radius:6px;padding:7px 8px;min-height:34px;font-size:12px}
+  .field>span,.field-label{font-size:11px;color:#c5c8d8;font-weight:600}
+  input:not([type=checkbox]),select,textarea{width:100%;min-width:0;background:var(--field);border:1px solid #3b4053;border-radius:6px;padding:7px 8px;min-height:34px;font-size:12px}
   textarea{resize:vertical;min-height:62px}
   input[type=color]{padding:4px 6px;cursor:pointer;height:34px}
   .image-row{display:grid;grid-template-columns:43px minmax(0,1fr);align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:7px}
@@ -71,7 +78,7 @@
   .image-controls{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .image-controls .field-label{flex:1;white-space:nowrap}
   .file-picker{position:absolute;width:1px;height:1px;opacity:0;padding:0;pointer-events:none}
-  .record{border:1px solid var(--line);border-radius:8px;background:#191c19;min-width:0}
+  .record{border:1px solid var(--line);border-radius:8px;background:#1c202d;min-width:0}
   .record summary{padding:9px 10px;cursor:pointer;overflow-wrap:anywhere;font-size:12px;font-weight:650}
   .record[open] summary{border-bottom:1px solid var(--line)}
   .record-body{padding:10px;display:grid;gap:10px}
@@ -83,28 +90,30 @@
   .save-tools{border-top:1px solid var(--line);padding:10px 19px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .save-tools .footnote{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}
   .preview{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--stage)}
-  .preview-top{min-height:50px;padding:7px 18px;background:#191b19;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .preview-top{min-height:50px;padding:7px 18px;background:#171a24;border-bottom:1px solid var(--line);flex-wrap:wrap}
   .preview-top h2{font-size:13px;display:flex;align-items:center;gap:8px}
   .live{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:0;white-space:nowrap}
-  .controls{padding:2px;gap:2px;background:#101210;border:1px solid var(--line);border-radius:7px}
-  .controls button{border:1px solid transparent;border-radius:5px;background:transparent;padding:4px 8px;min-height:27px;color:#adb7ab;font-size:11px}
-  .controls button[aria-pressed=true]{color:var(--text);background:#2b302a;border-color:#414a40}
-  .canvas-area{flex:1;min-height:0;display:flex;justify-content:center;padding:17px 19px 19px;background-image:radial-gradient(#a4ad9d2e 1px,transparent 1px);background-size:16px 16px}
-  .device{width:100%;min-width:0;display:flex;flex-direction:column;border:1px solid #464b45;border-radius:10px;background:#101112;overflow:hidden;box-shadow:0 16px 35px #0005}
-  .device.phone{width:min(100%,406px);border:8px solid #0c0e0c;border-radius:25px}
-  .device-head{display:flex;align-items:center;gap:5px;min-height:31px;padding:0 10px;background:#292d29;border-bottom:1px solid #363b36;color:#ccd3c9;font-size:10px}
-  .device-head i{width:6px;height:6px;background:#626a62;border-radius:50%}
+  .controls{padding:2px;gap:2px;background:#10121b;border:1px solid var(--line);border-radius:7px}
+  .controls button{border:1px solid transparent;border-radius:5px;background:transparent;padding:4px 8px;min-height:27px;color:#b4b8cf;font-size:11px}
+  .controls button[aria-pressed=true]{color:var(--text);background:#292d3d;border-color:#474b60}
+  .canvas-area{flex:1;min-height:0;display:flex;justify-content:center;padding:17px 19px 19px;background-image:radial-gradient(#9196b327 1px,transparent 1px);background-size:16px 16px}
+  .device{width:100%;min-width:0;display:flex;flex-direction:column;border:1px solid #434755;border-radius:10px;background:#101112;overflow:hidden;box-shadow:0 16px 35px #0005}
+  .mobile-jump{display:none}
+  .device.phone{width:min(100%,406px);border:8px solid #0c0d13;border-radius:25px}
+  .device-head{display:flex;align-items:center;gap:5px;min-height:31px;padding:0 10px;background:#252836;border-bottom:1px solid #393d50;color:#c9ccdb;font-size:10px}
+  .device-head i{width:6px;height:6px;background:#777d94;border-radius:50%}
   .device-head span{margin-left:auto}
   .phone .device-head{justify-content:center}
   .phone .device-head i{display:none}
   .phone .device-head span{margin-left:0}
   iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#101112}
-  .notice{position:fixed;z-index:4;bottom:17px;right:17px;margin:0;padding:10px 14px;border-radius:7px;background:#e8f1d7;color:#181f15;box-shadow:0 4px 22px #0006;font-size:12px;max-width:calc(100% - 34px)}
+  .notice{position:fixed;z-index:4;bottom:17px;right:17px;margin:0;padding:10px 14px;border-radius:7px;background:#f7e192;color:#211a11;box-shadow:0 4px 22px #0006;font-size:12px;max-width:calc(100% - 34px)}
   @media(max-width:850px){
     .app{height:auto;min-height:100vh}.top{grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding-inline:14px}
     .status{grid-row:2;grid-column:1/-1;justify-content:flex-start}.studio-name{display:none}
-    .workbench{display:flex;flex-direction:column}.editor{border-right:0}.panel-scroll{max-height:510px}
-    .preview{height:min(76vh,820px);min-height:420px}
+    .workbench{display:flex;flex-direction:column}.editor{border-right:0}.editor-scroll{overflow:visible}
+    .mobile-jump{display:inline-flex}
+    .preview{order:-1;height:min(64vh,720px);min-height:370px}
   }
   @media(max-width:460px){
     .top{min-height:61px;padding:9px 12px}.identity{gap:5px}.mark{width:23px;height:23px;font-size:9px}
@@ -120,7 +129,7 @@
 <div class="app">
   <header class="top">
     <div class="identity">
-      <div class="brand"><span class="mark" aria-hidden="true">CF</span> CineFolio <small>PRO</small></div>
+      <div class="brand"><span class="mark" aria-hidden="true">CF</span> CineFolio <small>PRO 2.0</small></div>
       <span class="studio-name">作品集编辑器</span>
     </div>
     <span class="status" id="save-status" role="status">本机草稿</span>
@@ -131,13 +140,23 @@
   </header>
   <p class="demo-bar" id="demo-bar" hidden>公网体验模式 · 导出结果将附带底部轻量标记，购买完整离线版解锁无水印包与教程。<a href="./index.html#pricing">查看购买方案 ↗</a></p>
   <main class="workbench">
-    <section class="editor" aria-label="编辑面板">
+    <section class="editor" id="edit-work" aria-label="编辑面板">
+      <div class="editor-scroll" id="editor-scroll">
       <div class="config">
-        <div class="config-head"><h1>编辑作品集</h1><button class="btn quiet compact" id="reset" type="button">重置当前预设</button></div>
+        <div class="config-head"><h1>编辑作品集</h1><div class="controls-inline"><a class="btn quiet compact mobile-jump" href="#site-preview">看预览</a> <button class="btn quiet compact" id="reset" type="button">重置当前预设</button></div></div>
         <label class="field"><span>职业预设</span><select id="preset"></select></label>
         <div>
-          <span class="field-label" id="theme-label">视觉主题</span>
-          <div class="theme-options" id="themes" role="group" aria-labelledby="theme-label"></div>
+          <div class="theme-head">
+            <span class="field-label" id="theme-label">视觉主题</span>
+            <select id="theme-filter" aria-label="按玩法筛选主题">
+              <option value="all">全部 10 主题</option>
+              <option value="systems">强交互系统</option>
+              <option value="visual">视觉导演与暗房</option>
+              <option value="business">高转化商务与名片</option>
+            </select>
+          </div>
+          <div class="theme-options" id="themes" role="group" aria-labelledby="theme-label" aria-describedby="theme-description"></div>
+          <p class="theme-description" id="theme-description"></p>
         </div>
         <div class="filters">
           <label class="field"><span>点缀色</span><input id="accent" type="color"></label>
@@ -155,6 +174,7 @@
         <button id="tab-contact" data-tab="contact" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1" type="button">联系方式</button>
       </nav>
       <div class="panel-scroll" id="panel-scroll"><div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-profile"></div></div>
+      </div>
       <div class="save-tools">
         <button class="btn quiet compact" id="backup" type="button">导出 JSON 备份</button>
         <button class="btn quiet compact" id="restore" type="button">导入 JSON 恢复</button>
@@ -162,9 +182,10 @@
         <span class="footnote">编辑在此设备完成</span>
       </div>
     </section>
-    <section class="preview" aria-label="预览区">
+    <section class="preview" id="site-preview" aria-label="预览区">
       <div class="preview-top">
         <h2>站点预览 <span class="live">实时</span></h2>
+        <a class="btn quiet compact mobile-jump" href="#edit-work">编辑作品集 ↓</a>
         <div class="controls" role="group" aria-label="预览尺寸">
           <button type="button" data-viewport="desktop" aria-pressed="true">桌面端 · 100%</button>
           <button type="button" data-viewport="phone" aria-pressed="false">手机端 · 390px</button>
@@ -224,6 +245,11 @@
     education: { title: "教育背景", item: "教育记录", heading: ["schoolZh", "schoolEn"], fields: [["period", "时间"], ...bilingual("school", "学校"), ...bilingual("degree", "学历 / 专业")] },
     skills: { title: "技能分组", item: "技能组", heading: ["groupZh", "groupEn"], fields: [...bilingual("group", "分组"), ["items", "技能（用逗号分隔）", "list"]] },
   };
+  const themeGroups = {
+    systems: ["macos-desktop", "cyber-terminal", "bento-glass", "neon-3d"],
+    visual: ["cinema-reel", "gallery-horizon", "editorial-poster", "film-darkroom"],
+    business: ["link-bio", "saas-launch"],
+  };
   const imageJobs = new WeakMap();
   let presetId = presets[0].id;
   let profile = clonePreset();
@@ -277,26 +303,28 @@
   function decodeDraft(value) {
     if (!record(value)) throw new Error("备份内容需要是 JSON 对象。");
     if ("version" in value && value.version !== 1) throw new Error("这份备份使用了当前编辑器不支持的版本。");
-    const source = value.profile ?? value;
-    const theme = themes.list.find(entry => entry.id === source?.theme);
-    if (!record(source) || !record(source.name) || !Array.isArray(source.projects) || !theme) {
+    const draft = value.profile ?? value;
+    if (!record(draft) || !record(draft.name) || !Array.isArray(draft.projects)) {
       throw new Error("请选择由 CineFolio 导出的 JSON 备份。");
     }
+    const themeId = window.CINEFOLIO_THEMES.resolveThemeId(draft.theme);
+    const theme = themes.list.find(entry => entry.id === themeId);
     const matchedPreset = presets.find(entry => entry.id === value.presetId)
-      || presets.find(entry => entry.data.name.zh === source.name.zh && entry.data.name.en === source.name.en)
-      || presets.find(entry => entry.recommendedTheme === theme.id);
+      || presets.find(entry => entry.data.name.zh === draft.name.zh && entry.data.name.en === draft.name.en)
+      || presets.find(entry => entry.recommendedTheme === theme.id)
+      || presets[0];
     const next = {
       theme: theme.id,
-      defaultLang: source.defaultLang === "en" ? "en" : "zh",
-      accentColor: /^#[\da-f]{6}$/i.test(text(source.accentColor)) ? source.accentColor : theme.defaultAccent,
-      avatarDataUrl: image(source.avatarDataUrl),
-      availableForWork: source.availableForWork === true,
-      watermarkEnabled: source.watermarkEnabled === true,
-      contact: Object.fromEntries(contacts.map(([key]) => [key, text(source.contact?.[key])])),
+      defaultLang: draft.defaultLang === "en" ? "en" : "zh",
+      accentColor: /^#[\da-f]{6}$/i.test(text(draft.accentColor)) ? draft.accentColor : theme.defaultAccent,
+      avatarDataUrl: image(draft.avatarDataUrl),
+      availableForWork: draft.availableForWork === true,
+      watermarkEnabled: draft.watermarkEnabled === true,
+      contact: Object.fromEntries(contacts.map(([key]) => [key, text(draft.contact?.[key])])),
     };
-    for (const [key] of personal) next[key] = { zh: text(source[key]?.zh), en: text(source[key]?.en) };
+    for (const [key] of personal) next[key] = { zh: text(draft[key]?.zh), en: text(draft[key]?.en) };
     for (const key of Object.keys(collections)) {
-      next[key] = Array.isArray(source[key]) ? source[key].filter(record).map(value => normalizeRow(key, value)) : [];
+      next[key] = Array.isArray(draft[key]) ? draft[key].filter(record).map(value => normalizeRow(key, value)) : [];
     }
     return { presetId: matchedPreset.id, profile: next };
   }
@@ -421,7 +449,7 @@
     const cards = profile[type].map((entry, index) => {
       const key = type + "." + index;
       const fields = info.fields.map(([name, label, kind]) => field(key + "." + name, label, entry[name], kind, ["list", "gradient"].includes(kind))).join("");
-      const order = type !== "projects" ? "" :
+      const order =
         '<button class="btn quiet compact" type="button" data-action="up"' + (index === 0 ? " disabled" : "") + '>上移</button>' +
         '<button class="btn quiet compact" type="button" data-action="down"' + (index === profile[type].length - 1 ? " disabled" : "") + '>下移</button>';
       const artwork = type === "projects" ? mediaRow("cover", index, entry.coverDataUrl) : "";
@@ -455,14 +483,27 @@
     }
   }
 
+  function filterThemes() {
+    const allowed = themeGroups[$("theme-filter").value];
+    for (const button of $("themes").querySelectorAll("[data-theme-choice]")) {
+      button.hidden = Boolean(allowed && !allowed.includes(button.dataset.themeChoice));
+    }
+  }
+
   function syncControls() {
     $("preset").value = presetId;
     $("accent").value = profile.accentColor;
     $("language").value = profile.defaultLang;
     $("availability").checked = profile.availableForWork;
     $("watermark").checked = profile.watermarkEnabled;
-    document.querySelectorAll("[data-theme-choice]").forEach(button =>
-      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === profile.theme)));
+    const selected = themes.list.find(theme => theme.id === profile.theme);
+    const filter = $("theme-filter");
+    if (themeGroups[filter.value] && !themeGroups[filter.value].includes(selected.id)) filter.value = "all";
+    for (const button of $("themes").querySelectorAll("[data-theme-choice]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === selected.id));
+    }
+    $("theme-description").textContent = selected.summaryZh;
+    filterThemes();
   }
 
   function loadPreset(id) {
@@ -470,8 +511,8 @@
     profile = clonePreset();
     syncControls();
     renderPanel();
-    $("panel-scroll").scrollTop = 0;
     changed();
+    refreshPreview();
   }
 
   function selectTab(tab) {
@@ -483,7 +524,10 @@
     });
     panel.setAttribute("aria-labelledby", tab.id);
     renderPanel();
-    $("panel-scroll").scrollTop = 0;
+    if (matchMedia("(min-width: 851px)").matches) {
+      const scroll = $("editor-scroll");
+      scroll.scrollTop = Math.min(scroll.scrollTop, document.querySelector(".tabs").offsetTop - scroll.offsetTop);
+    }
   }
 
   function previewSize(button) {
@@ -574,8 +618,16 @@
   }
 
   $("preset").innerHTML = presets.map(preset => '<option value="' + escape(preset.id) + '">' + escape(preset.labelZh) + '</option>').join("");
-  $("themes").innerHTML = themes.list.map(theme => '<button class="theme-choice" type="button" data-theme-choice="' + escape(theme.id) +
-    '" aria-pressed="false" title="' + escape(theme.summaryZh) + '">' + escape(theme.nameEn) + '</button>').join("");
+  for (const theme of themes.list) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "theme-choice";
+    button.dataset.themeChoice = theme.id;
+    button.title = theme.summaryZh;
+    button.style.setProperty("--theme-accent", theme.defaultAccent);
+    button.innerHTML = '<span><strong>' + escape(theme.nameZh) + '</strong><small>' + escape(theme.badgeZh) + '</small></span>';
+    $("themes").append(button);
+  }
   $("demo-bar").hidden = !isDemo;
   $("watermark-control").hidden = isDemo;
   restoreLocalDraft();
@@ -589,6 +641,7 @@
     if (window.confirm("恢复当前职业预设？当前内容会被替换。")) loadPreset(presetId);
   });
 
+  $("theme-filter").addEventListener("change", filterThemes);
   $("themes").addEventListener("click", event => {
     const button = event.target.closest("[data-theme-choice]");
     if (!button || profile.theme === button.dataset.themeChoice) return;
@@ -596,6 +649,7 @@
     profile.accentColor = themes.list.find(theme => theme.id === profile.theme).defaultAccent;
     syncControls();
     changed();
+    refreshPreview();
   });
 
   for (const [id, key] of [["accent", "accentColor"], ["language", "defaultLang"], ["availability", "availableForWork"], ["watermark", "watermarkEnabled"]]) {

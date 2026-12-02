@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="在实拍与生成之间，找到故事的画面。">
+<title>林映川 · AI 视觉导演 / 互动影像导演</title>
+<style>
+  body{--accent:#d5b88e}
+
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--sans:"Avenir Next","PingFang SC",system-ui,"Microsoft YaHei",sans-serif;--serif:"Iowan Old Style","Baskerville","Songti SC",Georgia,serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--edge:clamp(18px,4.6vw,68px);--width:1280px}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);--bg:#f5f4f1;--ink:#1d211f;--muted:#585f58;--surface:#fff;--line:#d1d5cc;--focus:var(--accent);--soft:color-mix(in srgb,var(--ink) 6%,var(--surface));--scrim:#101417bd}
+  h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre{margin:0}
+  p,h1,h2,h3,h4,dd,a,button,li,summary{overflow-wrap:anywhere}
+  img,svg,canvas{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none} a:hover{text-decoration:underline;text-underline-offset:.24em}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer} a,button{-webkit-tap-highlight-color:transparent}
+  button:disabled{cursor:default;opacity:.42}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+  [hidden]{display:none!important}
+  .wrap{width:min(calc(100% - var(--edge)*2),var(--width));margin-inline:auto}
+  .skip{position:fixed;z-index:10;top:8px;left:8px;transform:translateY(-180%);padding:8px 13px;background:var(--surface);border:1px solid var(--line)}
+  .skip:focus{transform:none}
+  .toolset,.nav,.actions,.chips,.contact-items{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .toolset{justify-content:flex-end;flex-shrink:0}
+  .btn{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:7px;padding:8px 13px;min-height:40px;max-width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font-size:.79rem;font-weight:680;line-height:1.2;text-decoration:none;transition:background .18s,border-color .18s,transform .18s}
+  .btn:hover{background:var(--soft);border-color:var(--focus);text-decoration:none}
+  .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn.primary:hover{opacity:.88}
+  .icon{width:17px;height:17px;flex:0 0 17px}
+  .mast{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:70px}
+  .brand{display:inline-flex;align-items:center;gap:9px;min-width:0;font-size:.88rem;font-weight:760;line-height:1.17}
+  .brand .avatar{width:31px;border-radius:4px;flex:none}
+  .nav{gap:clamp(12px,2.3vw,30px);font-size:.82rem}
+  .avatar,.cover{display:block;position:relative;overflow:hidden;isolation:isolate;min-width:0}
+  .avatar{aspect-ratio:1;width:112px;background:radial-gradient(circle,#8da6a7,#414b62)}
+  .avatar img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .avatar.fallback::before{content:"";position:absolute;inset:15%;border:1px solid #ffffffa0;transform:rotate(45deg);box-shadow:inset 0 0 0 9px #ffffff24,0 0 0 7px #ffffff27}
+  .cover{aspect-ratio:16/9;background:var(--cover,linear-gradient(135deg,#23304f,#6d5f77))}
+  .cover.empty::after{content:"";position:absolute;inset:17% 22%;border:1px solid #ffffff90;border-radius:50%;transform:rotate(-15deg);box-shadow:0 0 0 15px #ffffff25,0 0 0 28px #ffffff18}
+  .availability{display:inline-flex;align-items:center;gap:7px;font-size:.78rem}
+  .availability::before{content:"";flex:0 0 7px;height:7px;border-radius:50%;background:#68cc93;box-shadow:0 0 8px #69d99886}
+  .muted,.bio,.role,.location,.caption,.timeline p,.timeline time{color:var(--muted)}
+  .meta,.caption{font-size:.76rem}
+  .meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 11px;color:var(--muted)}
+  .tagline,.bio{max-width:64ch}
+  .bio{font-size:.91rem}
+  .intro>*+*{margin-top:.72rem}
+  .intro .role{font-size:.9rem;font-weight:660}
+  .intro .location{font-size:.76rem}
+  .section-title{font-size:clamp(1.55rem,3.2vw,2.85rem);line-height:1.13;letter-spacing:-.045em}
+  .section-heading{display:flex;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+  .section-heading>span{font-size:.76rem;color:var(--muted);white-space:nowrap}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:10px}
+  .metric{min-width:0;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:5px}
+  .metric dd{font-size:clamp(1.52rem,3.2vw,2.8rem);font-weight:730;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  .metric dt{font-size:.73rem;line-height:1.35;color:var(--muted)}
+  .chips,.timeline,.groups,.contact-items{list-style:none;padding:0}
+  .chips li{font-size:.75rem;color:var(--muted);border:1px solid var(--line);padding:3px 7px}
+  .resume{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(22px,4vw,52px)}
+  .resume>*,.resume-stack>*{min-width:0}
+  .resume-stack{display:grid;align-content:start;gap:18px}
+  .resume h2{font-size:1.07rem;margin-bottom:8px}
+  .timeline li,.groups>li{border-top:1px solid var(--line);padding:10px 0}
+  .timeline li{display:grid;grid-template-columns:minmax(70px,.29fr) minmax(0,1fr);gap:8px}
+  .timeline h3,.groups h3{font-size:.91rem;line-height:1.3}
+  .timeline p,.timeline time{font-size:.81rem;margin-top:4px}
+  .groups .chips{margin-top:6px}
+  .contact-items>li{min-width:0;max-width:100%}
+  .contact-id{font-weight:500;color:var(--muted)}
+  .closing{padding-block:clamp(25px,5vw,58px)}
+  .closing .contact-items{margin-top:14px}
+  .site-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 22px;padding:15px 0 20px;color:var(--muted);font-size:.72rem;border-top:1px solid var(--line)}
+  .watermark{font-weight:700}
+  .project-button{display:block;width:100%;min-width:0;border:0;padding:0;background:transparent;text-align:left}
+  .project-info{display:block;padding:12px 0}
+  .project-info strong{display:block;margin:4px 0;font-size:1.17rem;line-height:1.17}
+  .project-info .summary{display:block;color:var(--muted);font-size:.82rem;line-height:1.45}
+  .project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .print-sheet{display:none}
+  .toast{position:fixed;z-index:20;inset:auto auto max(16px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 15px;border-radius:8px;background:#152019;color:#fff;border:1px solid #adbbaf;box-shadow:0 8px 30px #0004;font-size:.82rem;overflow-wrap:anywhere}
+  .copy-fallback{position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none}
+  dialog{width:min(710px,calc(100% - 26px));max-width:none;max-height:calc(100% - 26px);padding:0;color:var(--ink);background:var(--surface);border:1px solid var(--line);overscroll-behavior:contain}
+  dialog[open]{animation:detail-in .22s ease-out both}
+  @keyframes detail-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  dialog::backdrop{background:var(--scrim);backdrop-filter:blur(5px)}
+  body:has(dialog[open]){overflow:hidden}
+  .drawer-top{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px clamp(15px,4vw,30px);border-bottom:1px solid var(--line);background:var(--surface);font-size:.8rem}
+  .drawer-top .btn{min-height:36px}
+  .detail{padding:clamp(15px,4vw,30px)}
+  .detail .cover{margin-bottom:20px}
+  .detail h2{font-size:clamp(1.55rem,5vw,3.35rem);letter-spacing:-.045em;line-height:1.01;margin:7px 0 12px}
+  .detail-part{padding-top:12px;margin-top:15px;border-top:1px solid var(--line)}
+  .detail-part h3{font-size:.88rem;margin-bottom:4px}
+  .detail-part p{color:var(--muted);white-space:pre-line}
+  .detail .chips,.detail .btn{margin-top:13px}
+  .dialog-status{min-height:1.3em;margin-top:12px;color:var(--muted);font-size:.8rem}
+  @media(max-width:660px){.mast{min-height:60px}.mast .nav{display:none}.toolset{gap:5px}.toolset .btn{padding-inline:8px}.print-label{display:none}.resume{grid-template-columns:minmax(0,1fr)}.timeline li{grid-template-columns:minmax(64px,.23fr) minmax(0,1fr)}}
+  @media(max-width:460px){.project-grid{grid-template-columns:minmax(0,1fr);gap:14px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important}}
+  
+
+  body{--bg:#130c23;--surface:#231439;--ink:#fff0ff;--muted:#cdbbdf;--line:#684980;--focus:#f2a5ff;--edge:clamp(17px,6vw,85px);color-scheme:dark}
+  .neon-sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 85% 28%,color-mix(in srgb,#46255a 86%,var(--accent)) 0,transparent 53%),radial-gradient(at 15% 52%,#171b4d 0,#140d26 72%);pointer-events:none}
+  .neon-shell{isolation:isolate;overflow:clip}.neon-mast .brand .avatar{border-radius:50%}.neon-mast .btn{border-radius:25px;background:#6d3b8766;border-color:#c284e778}
+  .neon-hero{position:relative;display:grid;justify-items:center;text-align:center;padding:clamp(30px,6.5vw,98px) 0 clamp(35px,7vw,93px)}
+  .neon-hero .availability{color:#f1caf7}.neon-hero h1{max-width:100%;font-size:clamp(3rem,11vw,10.8rem);font-weight:850;line-height:.89;letter-spacing:-.082em;text-shadow:0 0 48px #df72e9a6;margin:13px 0;overflow-wrap:anywhere}
+  .neon-hero .tagline{color:#e8cce9;font-size:clamp(.83rem,2.1vw,1.28rem)}.neon-hero .actions{justify-content:center;margin-top:17px}.neon-hero .btn{border-radius:25px}
+  .marquee-tapes{position:relative;display:grid;gap:9px;margin-top:-9px;isolation:isolate;padding:10px 0;pointer-events:none}
+  .marquee{transform:rotate(-4deg) scale(1.05);overflow:hidden;background:#eec1fd;color:#38204a;font-size:clamp(1.25rem,4.2vw,4rem);font-weight:810;line-height:1.07;letter-spacing:-.045em;white-space:nowrap;border-block:1px solid #f8e0ff}
+  .marquee:last-child{transform:rotate(3deg) scale(1.05);background:#382c6c;color:#f8ddff;border-color:#8870d8;z-index:-1}
+  .marquee-inner{width:max-content;display:flex;animation:marquee-drift 34s linear infinite}
+  .marquee:last-child .marquee-inner{animation:marquee-drift 39s linear infinite reverse}.marquee-inner span{padding:5px 17px}
+  @keyframes marquee-drift{to{transform:translateX(-50%)}}
+  .neon-work{padding:clamp(40px,7vw,96px) 0 32px}.neon-work .section-title{font-size:clamp(1.9rem,4.3vw,3.8rem)}
+  .neon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(13px,2.6vw,32px)}
+  .tilt-card{min-width:0;position:relative;padding:7px;background:linear-gradient(150deg,#715f9d8c,#201432e6);border:1px solid #cd9af789;border-radius:18px;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .26s ease-out;will-change:auto}
+  .tilt-card:hover{transition:transform .09s linear;will-change:transform}.tilt-card .cover{border-radius:12px}.tilt-card .project-info{padding:11px 9px 7px}
+  .tilt-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#e3a4fb90,transparent 48%);mix-blend-mode:screen;opacity:0;transition:opacity .16s}
+  .tilt-card:hover::after{opacity:.74}
+  .neon-about{padding-bottom:30px;border-bottom:1px solid var(--line);margin-bottom:26px;display:grid;grid-template-columns:80px minmax(0,1fr);gap:16px}.neon-about .avatar{width:100%;border-radius:50%}.neon-about .metrics{grid-column:1/-1}
+  @media(max-width:550px){.neon-grid{grid-template-columns:minmax(0,1fr)}.neon-about .metrics{grid-template-columns:1fr 1fr}.neon-about{grid-template-columns:58px minmax(0,1fr)}}
+  @media(prefers-reduced-motion:reduce){.tilt-card{transform:none}.marquee-inner,.marquee:last-child .marquee-inner{animation:none}}
+  
+
+  @page{size:A4;margin:13mm 15mm}
+  @media print{
+    html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#151515!important;font:10pt/1.34 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+    #portfolio,dialog,.toast,.copy-fallback{display:none!important}
+    .print-sheet{display:block;color:#151515;--muted:#414141;--line:#c4c4c4}
+    .print-sheet h1{font-size:25pt;line-height:1.08;margin-bottom:4pt}
+    .print-sheet h2{font-size:12pt;margin:10pt 0 3pt;border-bottom:.6pt solid #777;break-after:avoid}
+    .print-sheet h3{font-size:9.5pt}
+    .print-sheet .resume{grid-template-columns:1.4fr 1fr;gap:14pt}
+    .print-sheet .resume-stack{gap:0}
+    .print-sheet .bio{max-width:none;margin-top:4pt;font-size:9pt}
+    .print-sheet ul{padding-left:0;list-style:none}
+    .print-sheet .timeline li,.print-project{padding:3pt 0;break-inside:avoid}
+    .print-sheet .timeline li{grid-template-columns:56pt 1fr;gap:4pt}
+    .print-sheet .timeline p,.print-sheet .timeline time,.print-sheet .groups .chips li{font-size:8.5pt}
+    .print-sheet .groups>li{padding:3pt 0;break-inside:avoid}
+    .print-sheet .groups .chips li{border:0;padding:0 4pt 0 0}
+    .print-sheet .site-footer{border:0;padding:6pt 0 0}
+    .print-project+ .print-project{border-top:.4pt solid #ccc}
+  }
+  
+</style>
+</head>
+<body data-theme="neon-3d" data-appearance="light">
+<div id="portfolio"></div>
+<article id="print-sheet" class="print-sheet"></article>
+<dialog id="project-dialog" aria-labelledby="detail-title"></dialog>
+<div id="copy-toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(function runPortfolio(config, makeLayout, escape) {
+    "use strict";
+
+    const { profile, watermark } = config;
+    const page = document.getElementById("portfolio");
+    const printSheet = document.getElementById("print-sheet");
+    const dialog = document.getElementById("project-dialog");
+    const toast = document.getElementById("copy-toast");
+    const array = value => Array.isArray(value) ? value : [];
+    const string = value => typeof value === "string" ? value : "";
+    const projects = array(profile.projects);
+    const contact = profile.contact || {};
+    const state = {};
+    const labels = {
+      zh: {
+        portfolio: "作品集", work: "精选作品", resume: "履历", about: "关于", contact: "合作联系", print: "打印 / PDF",
+        language: "Switch to English", nextLanguage: "EN", dark: "切换深色外观", light: "切换浅色外观",
+        all: "全部", filter: "按分类筛选作品", caseStudy: "项目详情", close: "关闭", details: "制作过程", impact: "结果与交付",
+        visit: "访问项目", experience: "工作经历", education: "教育背景", skills: "专业技能",
+        email: "邮箱", wechat: "微信", xiaohongshu: "小红书", website: "个人网站", copy: "复制",
+        copied: "已复制", copyFailed: "自动复制不可用", manualCopy: "请手动复制", skip: "跳转到内容",
+        screening: "宽银幕放映", view: "查看作品", filmstrip: "放映索引", chooseFrame: "选择胶片，切换主画面", stills: "银幕剧照",
+        apps: "作品集应用", dragHint: "拖动标题栏排列窗口", minimize: "最小化",
+        terminal: "交互终端", command: "输入命令", run: "执行", shortcuts: "快捷命令", cardView: "作品卡片",
+        terminalWelcome: "已连接个人作品集。输入 help 查看可用命令。", cmdLs: "列出项目", cmdAbout: "读取个人简介",
+        cmdOpen: "按编号查看项目", cmdLang: "切换语言", cmdClear: "清空输出", opening: "正在打开",
+        noProjects: "当前没有项目", noResults: "暂无记录", unknownCommand: "未知命令：", commandReady: "已执行",
+        exhibition: "作品展厅", next: "下一件作品", previous: "上一件作品", galleryProgress: "展厅进度", inspect: "放大展品",
+        featured: "主推作品", signal: "信号示波器", signalCaption: "实时绘制的合成信号", pause: "暂停", play: "播放",
+        index: "项目目录", enquire: "咨询合作", sender: "怎么称呼你", brief: "合作需求",
+        draftNote: "在本页整理需求，复制后可通过邮箱或微信发送。", copyBrief: "复制合作需求", requiredBrief: "请填写内容。",
+        services: "合作方向", projectsPreview: "项目预览", results: "成果一览", faq: "常见问题",
+        faqBrief: "初次联系需要提供什么？", faqBriefA: "请带上项目目标、计划时间和现有素材。已有原型或参考案例也可以一并附上。",
+        faqWork: "还在验证想法，可以先沟通吗？", faqWorkA: "可以在联系时说明想要验证的部分，再一起确定适合的原型范围与验收方式。",
+        faqDelivery: "怎样确认交付范围？", faqDeliveryA: "合作前可确认交付清单，包括源文件、文档、部署或培训，以及需要由双方复核的事项。",
+        negative: "三十五毫米底片", lightTable: "相纸光桌",
+      },
+      en: {
+        portfolio: "Portfolio", work: "Selected work", resume: "Résumé", about: "About", contact: "Contact", print: "Print / PDF",
+        language: "切换至中文", nextLanguage: "中文", dark: "Switch to dark appearance", light: "Switch to light appearance",
+        all: "All", filter: "Filter by category", caseStudy: "Project details", close: "Close", details: "Process", impact: "Outcome",
+        visit: "Visit project", experience: "Experience", education: "Education", skills: "Skills",
+        email: "Email", wechat: "WeChat", xiaohongshu: "Xiaohongshu", website: "Website", copy: "Copy",
+        copied: "Copied", copyFailed: "Automatic copy unavailable", manualCopy: "Copy manually", skip: "Skip to content",
+        screening: "Widescreen screening", view: "View project", filmstrip: "Screening index", chooseFrame: "Choose a frame to change the screen", stills: "Screening stills",
+        apps: "Portfolio apps", dragHint: "Drag title bars to arrange windows", minimize: "Minimize",
+        terminal: "Interactive terminal", command: "Enter a command", run: "Run", shortcuts: "Command shortcuts", cardView: "Project cards",
+        terminalWelcome: "Connected to the portfolio. Type help to list commands.", cmdLs: "List projects", cmdAbout: "Read the profile",
+        cmdOpen: "Open a numbered project", cmdLang: "Switch language", cmdClear: "Clear the output", opening: "Opening",
+        noProjects: "No projects yet", noResults: "No entries yet", unknownCommand: "Unknown command:", commandReady: "Done",
+        exhibition: "The exhibition", next: "Next exhibit", previous: "Previous exhibit", galleryProgress: "Gallery progress", inspect: "View exhibit",
+        featured: "Featured work", signal: "Signal scope", signalCaption: "Synthetic waveform drawn in real time", pause: "Pause", play: "Play",
+        index: "Work index", enquire: "Discuss a project", sender: "Your name", brief: "Project brief",
+        draftNote: "Draft your brief here and copy it to send by email or WeChat.", copyBrief: "Copy project brief", requiredBrief: "Enter a value.",
+        services: "Services", projectsPreview: "Project preview", results: "In numbers", faq: "Common questions",
+        faqBrief: "What should I include in my first message?", faqBriefA: "Share your goal, timeline and existing materials. A prototype or a reference is welcome.",
+        faqWork: "Can we talk while I am still testing the idea?", faqWorkA: "Yes. Tell us what you need to learn so we can agree on a prototype scope and how to evaluate it.",
+        faqDelivery: "How do we agree on deliverables?", faqDeliveryA: "Before kickoff, agree on the scope for source files, documentation, deployment or training, and decide what to review together.",
+        negative: "35mm negatives", lightTable: "The light table",
+      },
+    };
+    const icons = {
+      language: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>',
+      print: '<path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM6 11h.01"/>',
+      moon: '<path d="M21 13.2A9 9 0 0 1 10.8 3 9 9 0 1 0 21 13.2Z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>',
+      east: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+      left: '<path d="M20 12H5m6-6-6 6 6 6"/>',
+      external: '<path d="M7 17 18 6m-8 0h8v8"/>',
+      close: '<path d="m6 6 12 12M18 6 6 18"/>',
+      copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+      person: '<circle cx="12" cy="8" r="3.2"/><path d="M4.5 20c0-4 3.4-6.3 7.5-6.3s7.5 2.3 7.5 6.3"/>',
+      file: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+      grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+      minus: '<path d="M5 12h14"/>',
+      zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4M8 10.5h5m-2.5-2.5v5"/>',
+      chat: '<path d="M20 11.5c0 4-3.7 7-8 7H9l-4 2 1-4C4 15 3.5 13 3.5 11.5c0-4 3.6-7 8.3-7s8.2 3 8.2 7Z"/><path d="M8 11h.01m4 0h.01m4 0h.01"/>',
+      spark: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>',
+    };
+
+    let language = config.language;
+    let appearance = "light";
+    let mounted;
+    let detail = null;
+    let restoreFocus;
+    let copyResult;
+    let toastTimer;
+    const t = key => labels[language][key];
+    const localize = value => string(value?.[language]) || string(value?.[language === "zh" ? "en" : "zh"]);
+    const raw = (entry, field) => field.startsWith("@") ? localize(entry?.[field.slice(1)])
+      : localize({ zh: entry?.[field + "Zh"], en: entry?.[field + "En"] }) || string(entry?.[field]);
+    const text = (entry, field) => escape(raw(entry, field));
+    const name = () => escape(localize(profile.name) || t("portfolio"));
+    const pad = value => String(value).padStart(2, "0");
+    const position = i => pad(i + 1);
+    const categories = [];
+    const categoryIndices = projects.map(project => {
+      const zh = string(project?.categoryZh);
+      const en = string(project?.categoryEn);
+      if (!zh && !en) return -1;
+      const existing = categories.findIndex(category => category.zh === zh && category.en === en);
+      return existing >= 0 ? existing : categories.push({ zh, en }) - 1;
+    });
+
+    function icon(id) {
+      return id ? `<svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id]}</svg>` : "";
+    }
+
+    function safeImage(value) {
+      const url = string(value).trim();
+      const match = url.match(/^data:image\/(png|jpe?g|gif|webp|avif|bmp|ico|x-icon|svg\+xml)(?:;charset=[a-z0-9-]+)?(;base64)?,(\S+)$/i);
+      if (!match) return "";
+      if (match[1].toLowerCase() !== "svg+xml") return url;
+      try {
+        const svg = match[2] ? atob(decodeURIComponent(match[3])) : decodeURIComponent(match[3]);
+        if (!/^\s*(?:<\?xml[^>]*\?>\s*)?<svg\b/i.test(svg)) return "";
+        if (/<\s*\/?\s*(?:script|foreignObject|iframe|object|embed|image|use|a|animate\w*|set|style)\b|<!\s*(?:DOCTYPE|ENTITY)|\son[\w:-]*\s*=|\b(?:href|src)\s*=|@import|url\(\s*[^#\s]/i.test(svg)) return "";
+        return url;
+      } catch {
+        return "";
+      }
+    }
+
+    function safeLink(value) {
+      try {
+        const url = new URL(string(value).trim());
+        return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function safeGradient(value) {
+      const css = string(value).trim();
+      if (!/^(?:repeating-)?(?:linear|radial|conic)-gradient\([\w\s#.,%()+/\-]+\)$/i.test(css)) return "";
+      const functions = [...css.matchAll(/([\w-]+)\s*\(/g)].map(([, fn]) => fn.toLowerCase());
+      const valid = new Set(["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color"]);
+      return functions.slice(1).every(fn => valid.has(fn)) ? css : "";
+    }
+
+    const image = (source, className, style = "") => `<span class="${className}" aria-hidden="true"${style}>${source ? `<img src="${escape(source)}" alt="">` : ""}</span>`;
+    const avatar = () => {
+      const source = safeImage(profile.avatarDataUrl);
+      return image(source, "avatar" + (source ? "" : " fallback"));
+    };
+    const cover = (project, extra = "") => {
+      const source = safeImage(project?.coverDataUrl);
+      const gradient = safeGradient(project?.coverGradient);
+      return image(source, ["cover", extra, source ? "" : "empty"].filter(Boolean).join(" "), gradient ? ` style="--cover:${escape(gradient)}"` : "");
+    };
+
+    function press(key, value, label, pressed, iconId, accessibleLabel = "") {
+      const aria = pressed === undefined ? "" : ` aria-pressed="${Boolean(pressed)}"`;
+      return `<button class="btn" type="button" data-${key}="${escape(value)}"${aria}${accessibleLabel ? ` aria-label="${escape(accessibleLabel)}" title="${escape(accessibleLabel)}"` : ""}>${icon(iconId)}${label}</button>`;
+    }
+
+    function controls(includeAppearance = false, inDialog = false) {
+      const mode = appearance === "light" ? "dark" : "light";
+      return `<div class="toolset">${includeAppearance ? press("action", "appearance", "", undefined, mode === "dark" ? "moon" : "sun", t(mode)) : ""}
+        ${press("action", "language", t("nextLanguage"), undefined, "language", t("language"))}
+        ${inDialog ? press("action", "close", "", undefined, "close", t("close"))
+          : press("action", "print", `<span class="print-label">${t("print")}</span>`, undefined, "print", t("print"))}</div>`;
+    }
+
+    function brand(tag = "a") {
+      return `<${tag} class="brand"${tag === "a" ? ' href="#main"' : ""}>${avatar()}<span>${name()}</span></${tag}>`;
+    }
+
+    function availability() {
+      const value = localize(profile.availabilityText);
+      return profile.availableForWork && value ? `<p class="availability">${escape(value)}</p>` : "";
+    }
+
+    function intro(level) {
+      const field = (key, className) => {
+        const value = text(profile, "@" + key);
+        return value ? `<p class="${className}">${value}</p>` : "";
+      };
+      return `<div class="intro"><h${level}>${name()}</h${level}>${field("role", "role")}${field("tagline", "tagline")}${field("bio", "bio")}${field("location", "location")}${availability()}</div>`;
+    }
+
+    function metrics() {
+      const entries = array(profile.metrics);
+      return entries.length ? `<dl class="metrics">${entries.map(entry =>
+        `<div class="metric"><dt>${text(entry, "label")}</dt><dd>${escape(entry?.value)}</dd></div>`).join("")}</dl>` : "";
+    }
+
+    function projectButton(index, label, iconId = "east") {
+      return `<button type="button" class="btn" data-project="${index}" aria-haspopup="dialog">${label}${icon(iconId)}</button>`;
+    }
+
+    function projectInfo(project) {
+      return `<span class="project-info"><span class="meta"><span>${text(project, "category")}</span><span>${text(project, "year")}</span></span>
+        <strong>${text(project, "title") || t("caseStudy")}</strong><span class="summary">${text(project, "summary")}</span></span>`;
+    }
+
+    function card(project, i, bare = false) {
+      const button = `<button type="button" class="project-button" data-project="${i}" aria-haspopup="dialog">${cover(project)}${projectInfo(project)}</button>`;
+      return bare ? button : `<article>${button}</article>`;
+    }
+
+    function sectionTitle(label, count) {
+      return `<div class="section-heading"><h2 class="section-title">${label}</h2><span>${pad(count)}</span></div>`;
+    }
+
+    function tags(items) {
+      const selected = array(items);
+      return selected.length ? `<ul class="chips">${selected.map(item => `<li>${escape(item)}</li>`).join("")}</ul>` : "";
+    }
+
+    function history(entries, heading, titleKey, organization) {
+      return entries.length ? `<section><h2>${t(heading)}</h2><ul class="timeline">${entries.map(entry =>
+        `<li><time>${text(entry, "period")}</time><div><h3>${text(entry, titleKey)}</h3><p>${text(entry, organization)}</p>${raw(entry, "desc") ? `<p>${text(entry, "desc")}</p>` : ""}</div></li>`).join("")}</ul></section>` : "";
+    }
+
+    function resume(printed = false) {
+      const roles = history(array(profile.experience), "experience", "title", "org");
+      const education = history(array(profile.education), "education", "degree", "school");
+      const entries = array(profile.skills);
+      const skills = entries.length ? `<section><h2>${t("skills")}</h2><ul class="groups">${entries.map(entry =>
+        `<li><h3>${text(entry, "group")}</h3>${tags(entry?.items)}</li>`).join("")}</ul></section>` : "";
+      return roles || education || skills ? `<div class="resume"${printed ? "" : ' id="resume"'}>${roles}${education || skills ? `<div class="resume-stack">${education}${skills}</div>` : ""}</div>` : "";
+    }
+
+    function copyButton(key, includeValue = true) {
+      const value = string(contact[key]);
+      return value.trim() ? `<button type="button" class="btn" data-copy="${key}" aria-label="${t("copy")} ${t(key)}${includeValue ? " " + escape(value) : ""}">${icon("copy")}<span>${t(key)}</span>
+          ${includeValue ? `<span class="contact-id">${escape(value)}</span>` : ""}</button>` : "";
+    }
+
+    function contacts() {
+      const copies = ["email", "wechat"].map(key => copyButton(key)).filter(Boolean);
+      const links = Object.entries({ github: "GitHub", xiaohongshu: t("xiaohongshu"), linkedin: "LinkedIn", website: t("website") }).map(([key, label]) => {
+        const url = safeLink(contact[key]);
+        return url ? `<a class="btn" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label}${icon("external")}</a>` : "";
+      }).filter(Boolean);
+      const items = copies.concat(links);
+      return items.length ? `<ul class="contact-items">${items.map(item => `<li>${item}</li>`).join("")}</ul>` : "";
+    }
+
+    const closing = () => `<section class="closing" id="contact"><h2 class="section-title">${t("contact")}</h2>${contacts()}</section>`;
+    const footer = () => localize(profile.footerNote) || watermark ? `<footer class="site-footer">${localize(profile.footerNote) ? `<p>${escape(localize(profile.footerNote))}</p>` : ""}${watermark ? `<p class="watermark">${escape(localize(watermark))}</p>` : ""}</footer>` : "";
+
+    function printContent() {
+      const lines = ["email", "wechat", "website"].map(key => {
+        const value = key === "website" ? safeLink(contact[key]) : string(contact[key]).trim();
+        return value ? t(key) + " " + escape(value) : "";
+      }).filter(Boolean);
+      return `<h1>${name()}</h1><p><strong>${text(profile, "@role")}</strong> ${text(profile, "@location")}</p>
+        ${lines.length ? `<p>${lines.join(" · ")}</p>` : ""}<p class="bio">${text(profile, "@bio")}</p>${resume(true)}
+        ${projects.length ? `<section><h2>${t("work")}</h2><ul>${projects.map(project =>
+          `<li class="print-project"><h3>${text(project, "title")} <small>${text(project, "year")}</small></h3><p>${text(project, "summary")}</p><p>${text(project, "impact")}</p></li>`).join("")}</ul></section>` : ""}
+        ${footer()}`;
+    }
+
+    const ui = { state, profile, projects, t, raw, text, name, escape, localize, pad, position, icon, avatar, cover, press, controls, brand,
+      intro, availability, metrics, projectButton, card, sectionTitle, tags, resume, copyButton, contacts, closing, footer, categories, categoryIndices,
+      get language() { return language; } };
+
+    function mount(layout) {
+      if (!layout.mount) return;
+      const lifecycle = new AbortController();
+      mounted = lifecycle;
+      const { signal } = lifecycle;
+      const find = selector => page.querySelector(selector);
+      const all = selector => Array.from(page.querySelectorAll(selector));
+      const reduced = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+      const listen = (target, type, handler, options) => target?.addEventListener(type, handler, { ...options, signal });
+      const click = (selector, handler) => listen(page, "click", event => {
+        const control = event.target.closest(selector);
+        if (control) handler(control, event);
+      });
+      function animate(draw) {
+        draw(0);
+        if (reduced) return;
+        let frame;
+        let start;
+        let last = -100;
+        const tick = time => {
+          start ??= time;
+          if (time - last > 30) {
+            draw(time - start);
+            last = time;
+          }
+          frame = window.requestAnimationFrame(tick);
+        };
+        frame = window.requestAnimationFrame(tick);
+        signal.addEventListener("abort", () => window.cancelAnimationFrame(frame), { once: true });
+      }
+      function timer(update, interval) {
+        update();
+        const timeout = window.setInterval(update, interval);
+        signal.addEventListener("abort", () => window.clearInterval(timeout), { once: true });
+      }
+      function canvas(element) {
+        const ctx = element?.getContext?.("2d");
+        if (!ctx) return null;
+        return () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, element.clientWidth);
+          const h = Math.max(1, element.clientHeight);
+          const width = Math.round(w * dpr);
+          const height = Math.round(h * dpr);
+          if (element.width !== width || element.height !== height) {
+            element.width = width;
+            element.height = height;
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          return { ctx, w, h };
+        };
+      }
+      layout.mount({ find, all, listen, click, animate, timer, canvas, reduced, openProject, openContact,
+        openDialog: () => dialog.open, changeLanguage, copy: copyValue, print: () => window.print() });
+    }
+
+    function render(focusSelector = "") {
+      mounted?.abort();
+      document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+      document.body.dataset.appearance = appearance;
+      const role = localize(profile.role);
+      document.title = [localize(profile.name) || t("portfolio"), role].filter(Boolean).join(" · ");
+      const layout = makeLayout(ui);
+      page.innerHTML = `<a class="skip" href="#main">${t("skip")}</a>` + layout.render();
+      printSheet.innerHTML = printContent();
+      mount(layout);
+      if (focusSelector) page.querySelector(focusSelector)?.focus({ preventScroll: true });
+    }
+
+    function renderDetails() {
+      const [kind, value] = detail;
+      const project = projects[value];
+      const url = kind === "project" ? safeLink(project?.link) : "";
+      const part = (key, field) => raw(project, field)
+        ? `<section class="detail-part"><h3>${t(key)}</h3><p>${text(project, field)}</p></section>` : "";
+      const content = kind === "contact" ? `<h2 id="detail-title">${t(value)}</h2><p>${escape(contact[value])}</p>${copyButton(value, false)}<p class="dialog-status" data-dialog-status role="status"></p>` :
+        `${cover(project)}<p class="meta"><span>${text(project, "category")}</span><span>${text(project, "year")}</span></p>
+          <h2 id="detail-title">${text(project, "title") || t("caseStudy")}</h2><p class="muted">${text(project, "summary")}</p>
+          ${part("details", "detail")}${part("impact", "impact")}${tags(project?.tags)}
+          ${url ? `<a class="btn" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${t("visit")}${icon("external")}</a>` : ""}`;
+      dialog.innerHTML = `<div class="drawer-top"><span>${t(kind === "project" ? "caseStudy" : value)}</span>${controls(false, true)}</div><div class="detail">${content}</div>`;
+    }
+
+    function openDetails(request, trigger) {
+      detail = request;
+      restoreFocus = trigger;
+      renderDetails();
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+      dialog.querySelector('[data-action="close"]')?.focus({ preventScroll: true });
+    }
+
+    function openProject(index, trigger) {
+      if (Number.isInteger(index) && index >= 0 && index < projects.length) openDetails(["project", index], trigger);
+    }
+
+    function openContact(key, trigger) {
+      if (["email", "wechat"].includes(key) && string(contact[key]).trim()) openDetails(["contact", key], trigger);
+    }
+
+    function showCopyResult() {
+      if (!copyResult) return;
+      const { value, success, isContact } = copyResult;
+      const message = success ? t("copied") : t("copyFailed") + ". " + t("manualCopy");
+      toast.textContent = isContact || !success ? message + " · " + value : message;
+      toast.hidden = false;
+      const status = dialog.open && dialog.querySelector("[data-dialog-status]");
+      if (status) status.textContent = message;
+    }
+
+    async function copyValue(value, isContact = false) {
+      if (!string(value).trim()) return;
+      let success = false;
+      try {
+        await navigator.clipboard.writeText(value);
+        success = true;
+      } catch {
+        const previousFocus = document.activeElement;
+        const field = document.createElement("textarea");
+        field.className = "copy-fallback";
+        field.value = value;
+        field.readOnly = true;
+        (dialog.open ? dialog : document.body).append(field);
+        field.select();
+        try {
+          success = document.execCommand("copy");
+        } catch {
+          success = false;
+        } finally {
+          field.remove();
+          previousFocus?.focus({ preventScroll: true });
+        }
+      }
+      window.clearTimeout(toastTimer);
+      copyResult = { value, success, isContact };
+      showCopyResult();
+      toastTimer = window.setTimeout(() => {
+        toast.hidden = true;
+        copyResult = null;
+      }, 3900);
+    }
+
+    function changeLanguage(focusSelector) {
+      const modal = dialog.open;
+      const scroll = modal ? dialog.scrollTop : 0;
+      language = language === "zh" ? "en" : "zh";
+      render(modal ? "" : focusSelector);
+      if (modal) {
+        renderDetails();
+        dialog.scrollTop = scroll;
+        dialog.querySelector('[data-action="language"]')?.focus({ preventScroll: true });
+      }
+      showCopyResult();
+    }
+
+    function action(button) {
+      switch (button.dataset.action) {
+        case "language": changeLanguage('[data-action="language"]'); break;
+        case "appearance":
+          appearance = appearance === "light" ? "dark" : "light";
+          document.body.dataset.appearance = appearance;
+          button.innerHTML = icon(appearance === "light" ? "moon" : "sun");
+          button.setAttribute("aria-label", t(appearance === "light" ? "dark" : "light"));
+          button.title = t(appearance === "light" ? "dark" : "light");
+          break;
+        case "print": window.print(); break;
+        case "close": dialog.close(); break;
+      }
+    }
+
+    function handleClick(event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.action) action(button);
+      else if (button.dataset.project !== undefined) openProject(Number(button.dataset.project), button);
+      else if (["email", "wechat"].includes(button.dataset.copy)) void copyValue(string(contact[button.dataset.copy]), true);
+    }
+
+    page.addEventListener("click", handleClick);
+    let fromBackdrop = false;
+    dialog.addEventListener("pointerdown", event => { fromBackdrop = event.target === dialog; });
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog && fromBackdrop) dialog.close();
+      else handleClick(event);
+    });
+    dialog.addEventListener("close", () => {
+      if (dialog.open || !detail) return;
+      const selector = detail[0] === "project" ? `[data-project="${detail[1]}"]:not([hidden])` : "[data-wechat-card]";
+      const replacement = restoreFocus?.id ? document.getElementById(restoreFocus.id) : page.querySelector(selector);
+      const opener = restoreFocus?.isConnected ? restoreFocus : replacement;
+      (opener || page.querySelector('[data-action="language"]'))?.focus({ preventScroll: true });
+      detail = null;
+    });
+    render();
+  })(JSON.parse("{\"profile\":{\"theme\":\"neon-3d\",\"defaultLang\":\"zh\",\"accentColor\":\"#d5b88e\",\"avatarDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22320%22%20viewBox%3D%220%200%20320%20320%22%3E%3Crect%20width%3D%22320%22%20height%3D%22320%22%20fill%3D%22%2323252a%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3CradialGradient%20id%3D%22amber%22%3E%3Cstop%20stop-color%3D%22%23d79a63%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2349343b%22%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%22skin%22%3E%3Cstop%20stop-color%3D%22%239a554d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f4bd86%22%2F%3E%3C%2FlinearGradient%3E%3Cpattern%20id%3D%22lines%22%20width%3D%224%22%20height%3D%224%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M0%204%204%200%22%20stroke%3D%22%23fff%22%20opacity%3D%22.13%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22162%22%20cy%3D%22123%22%20r%3D%2299%22%20fill%3D%22url(%23amber)%22%2F%3E%3Ccircle%20cx%3D%22162%22%20cy%3D%22123%22%20r%3D%22111%22%20fill%3D%22none%22%20stroke%3D%22%23a38262%22%20stroke-width%3D%22.7%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M0%20286%2044%20241l72-29%2018-41%2055-15%2017%2056%2068%2030%2046%2045v33H0Z%22%20fill%3D%22%23171c26%22%2F%3E%3Cpath%20d%3D%22M116%20210%20167%20257l39-45%2035%2019-55%2089h-35l-63-91Z%22%20fill%3D%22%23333b46%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M133%20162c-9-35%201-77%2027-85%2053-18%2075%2019%2068%2051l-8%2014%2013%2018-15%209-2%2021-11%2013-30%204-31-30-10%2018-12-14Z%22%20fill%3D%22url(%23skin)%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M121%20172c-17-31-5-67%209-84%2016-19%2059-29%2085-9l16%2022-24-7%208%2022-31-15-8%2025-20%206-12%2032-10-15Z%22%20fill%3D%22%23211a24%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22m195%20139%2022-5m-16%207%2011%201m-9%2038%2013-3m-69%2087%2021%2055m21-58-9%2058%22%20fill%3D%22none%22%20stroke%3D%22%23452b38%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M21%2049V21h28m222%200h28v28M21%20271v28h28m222%200h28v-28%22%20fill%3D%22none%22%20stroke%3D%22%23c7a879%22%20opacity%3D%22.72%22%2F%3E%3Cpath%20d%3D%22M0%200h320v320H0z%22%20fill%3D%22url(%23lines)%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E\",\"availableForWork\":true,\"availabilityText\":{\"zh\":\"开放品牌短片与影像装置合作\",\"en\":\"Available for films and installations\"},\"name\":{\"zh\":\"林映川\",\"en\":\"Adrian Lin\"},\"role\":{\"zh\":\"AI 视觉导演 / 互动影像导演\",\"en\":\"AI visual director / interactive film director\"},\"tagline\":{\"zh\":\"在实拍与生成之间，找到故事的画面。\",\"en\":\"Finding the image between live action and generative film.\"},\"bio\":{\"zh\":\"从广告片现场进入生成影像。负责概念、导演与后期交付，常与美术、摄影及互动工程团队一起，把视觉原型推进到可以放映的成片。\",\"en\":\"I came to generative filmmaking through commercial sets. I lead concept, direction and post, working with production designers, cinematographers and creative engineers to take visual prototypes to the screen.\"},\"location\":{\"zh\":\"上海 · 可远程合作\",\"en\":\"Shanghai · Working globally\"},\"metrics\":[{\"value\":\"17\",\"labelZh\":\"执导及联合执导\",\"labelEn\":\"Films directed or co-directed\"},{\"value\":\"6\",\"labelZh\":\"互动及沉浸式项目\",\"labelEn\":\"Interactive installations\"},{\"value\":\"4K\",\"labelZh\":\"品牌影片交付\",\"labelEn\":\"Commercial film delivery\"},{\"value\":\"21\",\"labelZh\":\"最长展厅运行天数\",\"labelEn\":\"Longest installation run (days)\"}],\"projects\":[{\"id\":\"offshore\",\"year\":\"2026\",\"categoryZh\":\"品牌短片\",\"categoryEn\":\"Brand film\",\"titleZh\":\"离岸之后\",\"titleEn\":\"After the Breakwater\",\"summaryZh\":\"一支关于海岸、公路与归途的 60 秒户外品牌影片。\",\"summaryEn\":\"A 60-second outdoor brand film about the coast, the road and the way home.\",\"detailZh\":\"现场拍摄人物与车内反光，海岸远景用生成底板和实拍前景合成。用同一组海雾厚度与风向参考把六场戏串在一起，并为宽银幕和竖屏版本分别设计入画节奏。\",\"detailEn\":\"I shot the performances and reflections in camera, then composited generated coastal plates behind real foregrounds. A shared fog and wind reference kept six scenes consistent. The widescreen and vertical cuts each got their own entrances.\",\"impactZh\":\"交付 60 秒主片、30 秒及两条 15 秒剪辑，并提供无字画面版本。\",\"impactEn\":\"Delivered the 60-second master, a 30-second cut, two 15-second edits and textless masters.\",\"tags\":[\"Direction\",\"Compositing\",\"Color\"],\"link\":\"https://example.com/projects/after-the-breakwater\",\"coverDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%20viewBox%3D%220%200%20960%20540%22%3E%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22%23101821%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%230a131f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23486a6e%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22sun%22%3E%3Cstop%20stop-color%3D%22%23fff5cc%22%20stop-opacity%3D%22.7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eca65d%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22texture%22%3E%3CfeTurbulence%20baseFrequency%3D%22.56%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%22960%22%20height%3D%22364%22%20fill%3D%22url(%23sky)%22%2F%3E%3Ccircle%20cx%3D%22654%22%20cy%3D%22249%22%20r%3D%22192%22%20fill%3D%22url(%23sun)%22%2F%3E%3Ccircle%20cx%3D%22654%22%20cy%3D%22249%22%20r%3D%2261%22%20fill%3D%22%23d1a46f%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M0%20321%20103%20303%20188%20314%20284%20293%20351%20320%20464%20298%20571%20320%20729%20285%20812%20300%20888%20284%20960%20311V540H0Z%22%20fill%3D%22%231e343c%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M0%20373%20118%20348%20268%20365%20362%20336%20526%20370%20644%20332%20764%20352%20960%20323V540H0Z%22%20fill%3D%22%23101d29%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M0%20445%20137%20402%20290%20417%20392%20389%20498%20418%20682%20394%20747%20381%20960%20419V540H0Z%22%20fill%3D%22%230c141e%22%2F%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2396a7a3%22%20opacity%3D%22.45%22%3E%3Cpath%20d%3D%22m430%20371%2099-6m48-6%2080-4m19%2017%20100-4m-65%2025%2081-7m-90%2032%2087-5m-174%2013%2048-2m-326-26%2070-5m383%2057%2091-8%22%2F%3E%3Cpath%20d%3D%22M595%20339h120m-188%208h60m-157%2093h93%22%20opacity%3D%22.3%22%2F%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22m478%20298%208-21%208%2021%2014%20104h-43Z%22%20fill%3D%22%23101417%22%2F%3E%3Cpath%20d%3D%22m479%20301%207-24%208%2024z%22%20fill%3D%22%23d2c1a2%22%2F%3E%3Cpath%20d%3D%22M483%20280v-15%22%20stroke%3D%22%23d2c1a2%22%2F%3E%3Ccircle%20cx%3D%22486%22%20cy%3D%22281%22%20r%3D%223%22%20fill%3D%22%23fff0c4%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%22960%22%20height%3D%22540%22%20filter%3D%22url(%23texture)%22%20opacity%3D%22.13%22%20style%3D%22mix-blend-mode%3Asoft-light%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M36%2062V36h27m834%200h27v26M36%20478v26h27m834%200h27v-26%22%20fill%3D%22none%22%20stroke%3D%22%23e7d6b4%22%20opacity%3D%22.38%22%2F%3E%3C%2Fsvg%3E\",\"coverGradient\":\"linear-gradient(135deg,#101821,#486a6e,#9b7458)\"},{\"id\":\"echo-room\",\"year\":\"2025\",\"categoryZh\":\"互动装置\",\"categoryEn\":\"Installation\",\"titleZh\":\"回声室\",\"titleEn\":\"The Echo Room\",\"summaryZh\":\"一组由脚步和停留触发的环幕影像。\",\"summaryEn\":\"A panoramic installation shaped by footsteps and stillness.\",\"detailZh\":\"与声音艺术家一起把观众走位映射到三组涟漪和声部。将同一动作的短促触发和长时间停留分别编排，避免多人同时进入时画面持续过载。\",\"detailEn\":\"A sound artist and I mapped visitor movement to three layers of ripples and sound. Brief triggers and sustained presence were choreographed separately so groups could enter without saturating the image.\",\"impactZh\":\"三路投影联动，展厅连续运行 21 天。\",\"impactEn\":\"Three synchronized projection channels ran for a 21-day exhibition.\",\"tags\":[\"TouchDesigner\",\"Spatial Audio\",\"Prototyping\"],\"link\":\"\",\"coverDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%20viewBox%3D%220%200%20960%20540%22%3E%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22%23111026%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3CradialGradient%20id%3D%22field%22%3E%3Cstop%20stop-color%3D%22%234e3670%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%231c1e47%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230e142a%22%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%22signal%22%3E%3Cstop%20stop-color%3D%22%239874c8%22%20stop-opacity%3D%22.12%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23e0bbef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237ad7d4%22%20stop-opacity%3D%22.25%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22url(%23field)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b4adff%22%20opacity%3D%22.25%22%3E%3Cellipse%20cx%3D%22480%22%20cy%3D%22324%22%20rx%3D%22335%22%20ry%3D%22118%22%2F%3E%3Cellipse%20cx%3D%22480%22%20cy%3D%22324%22%20rx%3D%22255%22%20ry%3D%2289%22%2F%3E%3Cellipse%20cx%3D%22480%22%20cy%3D%22324%22%20rx%3D%22172%22%20ry%3D%2262%22%2F%3E%3Cpath%20d%3D%22M480%20145v306M117%20324h726M185%20211l593%20229M778%20211%20185%20440%22%2F%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22url(%23signal)%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M130%20326q75%2070%20166-59t184-1%20191-12%20162%2065%22%2F%3E%3Cpath%20d%3D%22M136%20312q77-104%20143-17t168%2020%20183-50%20190%2024%22%2F%3E%3Cpath%20d%3D%22M145%20344q78%2038%20157-15t151-1%20187%202%20173-11%22%2F%3E%3Cpath%20d%3D%22M161%20271q75-22%20145%2038t154-10%20202-12%20152%2029%22%2F%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22%23eedcff%22%3E%3Ccircle%20cx%3D%22296%22%20cy%3D%22267%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22266%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22671%22%20cy%3D%22254%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%22595%22%20cy%3D%22323%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22358%22%20cy%3D%22199%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22588%22%20cy%3D%22175%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M465%20162h30M480%20147v30%22%20stroke%3D%22%23d6c9f6%22%20opacity%3D%22.65%22%2F%3E%3C%2Fsvg%3E\",\"coverGradient\":\"linear-gradient(135deg,#111026,#4e3670,#649baf)\"},{\"id\":\"afterlight\",\"year\":\"2025\",\"categoryZh\":\"品牌视觉\",\"categoryEn\":\"Visual identity\",\"titleZh\":\"余晖档案\",\"titleEn\":\"Afterlight Archive\",\"summaryZh\":\"为独立香氛系列建立一套能延展到包装、产品静物和动态广告的视觉语言。\",\"summaryEn\":\"A visual language for an independent fragrance line, carried through packaging, still life and motion.\",\"detailZh\":\"从压纹和金属箔的物理反光出发，建立调色与合成基准。用实拍产品作比例与高光参照，再为四款香型编排各自的光线运动。\",\"detailEn\":\"I used the physical response of embossing and foil as the grade and composite reference. Real product plates anchored scale and highlights, while each of the four fragrances received its own lighting motion.\",\"impactZh\":\"整合四款产品的主视觉、八支动态资产和一套交付规范。\",\"impactEn\":\"Delivered key art for four products, eight motion assets and production guidelines.\",\"tags\":[\"Art Direction\",\"Motion\",\"Look Development\"],\"link\":\"\",\"coverDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%20viewBox%3D%220%200%20960%20540%22%3E%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22%23271a1d%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22plum%22%20x2%3D%221%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23a06872%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231b171d%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22foil%22%3E%3Cstop%20stop-color%3D%22%23574352%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23f4c6a1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23864d56%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M0%200h960v540H0z%22%20fill%3D%22url(%23plum)%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22477%22%20cy%3D%22263%22%20r%3D%22209%22%20fill%3D%22%23120f17%22%2F%3E%3Ccircle%20cx%3D%22477%22%20cy%3D%22263%22%20r%3D%22187%22%20fill%3D%22none%22%20stroke%3D%22%23ddaa97%22%20opacity%3D%22.51%22%2F%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22url(%23foil)%22%20transform%3D%22translate(477%20263)%20rotate(-32)%22%3E%3Cellipse%20rx%3D%2264%22%20ry%3D%22166%22%20stroke-width%3D%222%22%2F%3E%3Cellipse%20rx%3D%2270%22%20ry%3D%22160%22%20transform%3D%22rotate(16)%22%2F%3E%3Cellipse%20rx%3D%2272%22%20ry%3D%22150%22%20transform%3D%22rotate(35)%22%2F%3E%3Cellipse%20rx%3D%2272%22%20ry%3D%22144%22%20transform%3D%22rotate(55)%22%2F%3E%3Cellipse%20rx%3D%2271%22%20ry%3D%22134%22%20transform%3D%22rotate(71)%22%2F%3E%3Cellipse%20rx%3D%2273%22%20ry%3D%22124%22%20transform%3D%22rotate(89)%22%2F%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M90%2083h111m560%20375h110M90%20100h69m644%20340h68%22%20stroke%3D%22%23f0c5a7%22%20opacity%3D%22.56%22%2F%3E%3Ccircle%20cx%3D%22479%22%20cy%3D%22262%22%20r%3D%226%22%20fill%3D%22%23f3c4a4%22%2F%3E%3C%2Fsvg%3E\",\"coverGradient\":\"linear-gradient(135deg,#271a1d,#a06872,#f4c6a1)\"},{\"id\":\"relay\",\"year\":\"2024\",\"categoryZh\":\"制作研发\",\"categoryEn\":\"Production R\u0026D\",\"titleZh\":\"镜头接力\",\"titleEn\":\"Shot Relay\",\"summaryZh\":\"一套用于多镜头生成短片的版本与连续性工作流。\",\"summaryEn\":\"A versioning and continuity workflow for multi-shot generative films.\",\"detailZh\":\"把光向、角色参照、机位和审批状态放进统一镜头记录。自动生成审片联系表，让导演批注能对应到每一次模型和素材变更。\",\"detailEn\":\"The shot record holds lighting direction, character references, camera position and approval state. Generated contact sheets tie every review note to the relevant model and asset version.\",\"impactZh\":\"在两支试制短片中使用，日审准备从约两小时缩至 30 分钟。\",\"impactEn\":\"Used on two pilot films and reduced daily review preparation from around two hours to 30 minutes.\",\"tags\":[\"Python\",\"Continuity\",\"Pipeline\"],\"link\":\"https://example.com/projects/shot-relay\",\"coverDataUrl\":\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%20viewBox%3D%220%200%20960%20540%22%3E%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22%23152624%22%2F%3E%0A%20%20%20%20%20%20%3Cdefs%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2232%22%20height%3D%2232%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M32%200H0V32%22%20stroke%3D%22%239cc5ac%22%20stroke-opacity%3D%22.15%22%20fill%3D%22none%22%2F%3E%3C%2Fpattern%3E%3ClinearGradient%20id%3D%22lit%22%20x2%3D%221%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23a9d1ad%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234c8e78%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%22960%22%20height%3D%22540%22%20fill%3D%22url(%23grid)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b1c5aa%22%20opacity%3D%22.56%22%3E%3Cpath%20d%3D%22M115%20108h142v74h124m-248%20190h144v-72h104m-15%20132h148v-72h94m22-188h119V92h95m-216%20217h66v78h134m-249-150h246m-97%20104h72%22%2F%3E%3Cpath%20d%3D%22M393%20178h217v130H393zM374%20156h255v175H374z%22%2F%3E%3C%2Fg%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22410%22%20y%3D%22194%22%20width%3D%22180%22%20height%3D%2298%22%20rx%3D%223%22%20fill%3D%22%230d1c1b%22%20stroke%3D%22%23c7d6ad%22%2F%3E%3Cpath%20d%3D%22M437%20253h26l17-34%2020%2054%2020-42%2015%2022h28%22%20fill%3D%22none%22%20stroke%3D%22url(%23lit)%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22%23d1dbad%22%3E%3Ccircle%20cx%3D%22115%22%20cy%3D%22108%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22133%22%20cy%3D%22372%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22366%22%20cy%3D%22432%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22844%22%20cy%3D%2292%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22828%22%20cy%3D%22387%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22826%22%20cy%3D%22237%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\",\"coverGradient\":\"linear-gradient(135deg,#152624,#4c8e78,#a9d1ad)\"}],\"experience\":[{\"period\":\"2023–\",\"orgZh\":\"自由创作\",\"orgEn\":\"Independent practice\",\"titleZh\":\"导演 / 创意技术\",\"titleEn\":\"Director / creative technologist\",\"descZh\":\"为品牌、机构与展览执导影像，负责生成视觉开发和后期交付。\",\"descEn\":\"Direct films for brands, institutions and exhibitions. Lead generative visual development and post.\"},{\"period\":\"2020–2023\",\"orgZh\":\"浮标影像工作室\",\"orgEn\":\"Buoy Pictures\",\"titleZh\":\"资深视觉设计师\",\"titleEn\":\"Senior visual designer\",\"descZh\":\"负责产品短片的视觉开发、动态提案与定版监修。\",\"descEn\":\"Led visual development, motion treatments and finishing reviews for product films.\"},{\"period\":\"2018–2020\",\"orgZh\":\"合页文化\",\"orgEn\":\"Hinge Culture\",\"titleZh\":\"影像设计师\",\"titleEn\":\"Motion designer\",\"descZh\":\"制作展览屏幕影像、开场动画与视觉物料。\",\"descEn\":\"Created exhibition films, title sequences and exhibition graphics.\"}],\"education\":[{\"period\":\"2014–2018\",\"schoolZh\":\"中国美术学院\",\"schoolEn\":\"China Academy of Art\",\"degreeZh\":\"影视广告学士\",\"degreeEn\":\"BFA, Film and Advertising\"}],\"skills\":[{\"groupZh\":\"导演与美术\",\"groupEn\":\"Direction \u0026 art\",\"items\":[\"Concept\",\"Storyboarding\",\"On-set Direction\",\"Art Direction\"]},{\"groupZh\":\"后期制作\",\"groupEn\":\"Post-production\",\"items\":[\"DaVinci Resolve\",\"After Effects\",\"Compositing\"]},{\"groupZh\":\"互动与生成\",\"groupEn\":\"Interactive \u0026 generative\",\"items\":[\"TouchDesigner\",\"ComfyUI\",\"Python\"]}],\"contact\":{\"email\":\"hello@adrianlin.example\",\"wechat\":\"yingchuan-demo\",\"github\":\"https://example.com/adrian/code\",\"xiaohongshu\":\"https://example.com/adrian/notes\",\"linkedin\":\"https://example.com/adrian/profile\",\"website\":\"https://example.com/adrian\"},\"footerNote\":{\"zh\":\"示范作品集。人物、联系信息及项目场景为虚构。\",\"en\":\"Sample portfolio. The person, contact details and project scenarios are fictional.\"},\"watermarkEnabled\":false},\"language\":\"zh\",\"watermark\":null}"), function neon(ui) {
+    const { projects, profile, text, name, t, avatar, brand, controls, availability, sectionTitle, card, metrics, intro, resume, closing, footer } = ui;
+    const bands = (word, other) => `<div class="marquee"><div class="marquee-inner">${Array.from({ length: 2 }, () => `<span>${Array.from({ length: 6 }, () => word + " ◇ " + other + " ◇ ").join("")}</span>`).join("")}</div></div>`;
+    return {
+      render: () => `<div class="neon-shell"><canvas class="neon-sky" aria-hidden="true"></canvas><header class="wrap mast neon-mast">${brand()}<nav class="nav"><a href="#about">${t("about")}</a></nav>${controls()}</header>
+        <main id="main" tabindex="-1"><section class="wrap neon-hero">${availability()}<h1>${name()}</h1>
+        <p class="tagline">${text(profile, "@tagline") || text(profile, "@role")}</p><div class="actions">${projects.length ? `<a class="btn primary" href="#work">${t("work")}</a>` : ""}<a class="btn" href="#contact">${t("contact")}</a></div></section>
+        <div class="marquee-tapes" aria-hidden="true">${bands(t("work"), name())}${bands(text(profile, "@role") || t("portfolio"), name())}</div>
+        <div class="wrap">${projects.length ? `<section class="neon-work" id="work">${sectionTitle(t("work"), projects.length)}
+          <div class="neon-grid">${projects.map((project, i) => `<article class="tilt-card">${card(project, i, true)}</article>`).join("")}</div></section>` : ""}
+        <section class="neon-about" id="about">${avatar()}${intro(2)}${metrics()}</section>${resume()}${closing()}${footer()}</div></main></div>`,
+      mount({ find, all, listen, animate, canvas, reduced }) {
+        const pixels = canvas(find(".neon-sky"));
+        const pointer = { x: 0, y: 0 };
+        if (!reduced) {
+          listen(window, "pointermove", event => {
+            pointer.x = (event.clientX / window.innerWidth - .5) * 36;
+            pointer.y = (event.clientY / window.innerHeight - .5) * 36;
+          }, { passive: true });
+          for (const tilt of all(".tilt-card")) {
+            listen(tilt, "mousemove", event => {
+              const rect = tilt.getBoundingClientRect();
+              const x = (event.clientX - rect.left) / rect.width;
+              const y = (event.clientY - rect.top) / rect.height;
+              tilt.style.setProperty("--rx", ((.5 - y) * 12).toFixed(2) + "deg");
+              tilt.style.setProperty("--ry", ((x - .5) * 14).toFixed(2) + "deg");
+              tilt.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+              tilt.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+            });
+            listen(tilt, "mouseleave", () => {
+              tilt.style.setProperty("--rx", "0deg");
+              tilt.style.setProperty("--ry", "0deg");
+            });
+          }
+        }
+        if (!pixels) return;
+        const stars = Array.from({ length: 53 }, (_, i) => ({
+          theta: Math.random() * Math.PI * 2, radius: .16 + Math.random() * .84, z: Math.random(), phase: i % 4,
+        }));
+        animate(time => {
+          const { ctx, w, h } = pixels();
+          ctx.clearRect(0, 0, w, h);
+          const projected = stars.map(star => {
+            const z = (star.z + time * .000027) % 1;
+            const lens = 1 / (1.54 - z);
+            const spin = star.theta + time * .000051;
+            return { x: w / 2 + Math.cos(spin) * w * .58 * star.radius * lens + pointer.x * lens,
+              y: h / 2 + Math.sin(spin) * h * .62 * star.radius * lens + pointer.y * lens, z, phase: star.phase };
+          });
+          const reach = Math.min(115, w * .19);
+          for (let i = 0; i < projected.length; i++) {
+            const a = projected[i];
+            ctx.fillStyle = a.phase % 2 ? "#f2b3ff" : "#88cbfa";
+            ctx.globalAlpha = .33 + a.z * .55;
+            ctx.beginPath(); ctx.arc(a.x, a.y, .7 + a.z * 1.6, 0, Math.PI * 2); ctx.fill();
+            for (let j = i + 1; j < projected.length; j++) {
+              const b = projected[j];
+              const distance = Math.hypot(a.x - b.x, a.y - b.y);
+              if (distance > reach || Math.abs(a.z - b.z) > .36) continue;
+              ctx.globalAlpha = (1 - distance / reach) * .32;
+              ctx.strokeStyle = a.phase % 2 ? "#e5a0ef" : "#87b4fd";
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+          }
+          ctx.globalAlpha = 1;
+        });
+      },
+    };
+  }, function escapeHtml(value) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(value ?? "").replace(/[&<>"']/g, character => entities[character]);
+  });
+</script>
+</body>
+</html>
