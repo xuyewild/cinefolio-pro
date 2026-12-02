@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CineFolio Pro Studio · 作品集编辑器</title>
+<style>
+  :root{
+    color-scheme:dark;--base:#101111;--pane:#161817;--field:#1d201e;--stage:#222523;
+    --line:#303430;--text:#f1eee7;--muted:#a9afa7;--olive:#dbefaf;--alert:#ffd698;
+    font:400 14px/1.5 "Avenir Next","PingFang SC","Microsoft YaHei",system-ui,sans-serif
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--base);color:var(--text);min-width:0}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button,a{-webkit-tap-highlight-color:transparent}
+  button{cursor:pointer}
+  button:disabled{cursor:default;opacity:.38}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+  [hidden]{display:none!important}
+  .app{height:100vh;height:100dvh;min-height:580px;display:flex;flex-direction:column}
+  .top{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;min-height:67px;padding:10px 22px;border-bottom:1px solid var(--line)}
+  .identity,.actions,.controls,.status,.brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand{white-space:nowrap;font-weight:750;font-size:16px;letter-spacing:-.035em}
+  .mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid #515b46;border-radius:8px;color:var(--olive);background:#252c23;font:650 11px/1 system-ui;letter-spacing:-.06em}
+  .identity{gap:12px}.brand small{font-size:10px;letter-spacing:.05em;color:var(--olive);align-self:flex-start;margin-top:4px}
+  .studio-name{border-left:1px solid var(--line);padding-left:12px;color:var(--muted);white-space:nowrap;font-size:12px}
+  .actions{justify-content:flex-end;flex-wrap:wrap}.status{justify-content:center;color:var(--muted);font-size:12px;min-height:18px}
+  .status::before,.live::before{content:"";width:6px;height:6px;flex:none;background:#9db88a;border-radius:50%}
+  .status[data-warning]::before{background:var(--alert)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid #3a3f3a;background:#242724;border-radius:7px;padding:6px 11px;white-space:nowrap;text-decoration:none;font-size:12px;font-weight:650;line-height:1.2}
+  .btn:hover:not(:disabled){background:#323830;border-color:#717c6d}
+  .btn.primary{background:var(--olive);color:#172011;border-color:var(--olive);padding-inline:15px}
+  .btn.primary:hover:not(:disabled){background:#edffd1;border-color:#edffd1}
+  .btn.quiet{background:transparent}
+  .btn.compact{min-height:29px;padding:5px 8px;font-size:11px}
+  .demo-bar{margin:0;padding:8px 22px;background:#f2d79e;color:#241b10;font-size:12px;line-height:1.55}
+  .demo-bar a{font-weight:750;margin-left:8px;white-space:nowrap}
+  .workbench{min-height:0;flex:1;display:grid;grid-template-columns:minmax(330px,392px) minmax(0,1fr)}
+  .editor{background:var(--pane);display:flex;min-height:0;flex-direction:column;border-right:1px solid var(--line)}
+  .config{padding:20px 19px 17px;display:grid;gap:12px;border-bottom:1px solid var(--line)}
+  .config h1,.preview-top h2,.panel h2{margin:0;font-weight:650;letter-spacing:-.035em}
+  .config h1{font-size:20px}.config-head,.panel-head,.preview-top,.form-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .switches{display:flex;flex-wrap:wrap;gap:6px}
+  .switches label{display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 8px;min-height:30px;border:1px solid var(--line);border-radius:6px;color:#d0d6cf;font-size:11px}
+  input[type=checkbox]{accent-color:var(--olive);margin:0;width:13px;height:13px}
+  .filters,.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .theme-choice{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:7px 3px;min-height:34px;font-size:11px;line-height:1.25}
+  .theme-choice[aria-pressed=true]{border-color:#72835f;background:#2a3426;color:var(--olive)}
+  .theme-choice:hover{border-color:#798476}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 17px;border-bottom:1px solid var(--line)}
+  .tabs button{background:none;border:none;border-bottom:2px solid transparent;padding:12px 2px 10px;color:var(--muted);font-size:12px;font-weight:650}
+  .tabs button[aria-selected=true]{color:var(--olive);border-bottom-color:var(--olive)}
+  .tabs button:hover{color:var(--text)}
+  .panel-scroll{flex:1;overflow:auto;min-height:0;scrollbar-color:#515751 transparent}
+  .panel{padding:16px 19px 22px;display:grid;gap:13px;min-width:0}
+  .panel h2{font-size:16px}.panel h3{margin:0;font-size:13px;font-weight:650}
+  .panel p{margin:0;color:var(--muted);font-size:11px}
+  .field{display:grid;gap:4px;align-content:start;min-width:0}
+  .field.full{grid-column:1/-1}
+  .field>span,.field-label{font-size:11px;color:#bbc3b9;font-weight:600}
+  input:not([type=checkbox]),select,textarea{width:100%;min-width:0;background:var(--field);border:1px solid #353b35;border-radius:6px;padding:7px 8px;min-height:34px;font-size:12px}
+  textarea{resize:vertical;min-height:62px}
+  input[type=color]{padding:4px 6px;cursor:pointer;height:34px}
+  .image-row{display:grid;grid-template-columns:43px minmax(0,1fr);align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:7px}
+  .thumb{width:43px;height:39px;border-radius:4px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(150deg,#46533d,#262a23);font-size:10px;color:#e4eadd}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .image-controls{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .image-controls .field-label{flex:1;white-space:nowrap}
+  .file-picker{position:absolute;width:1px;height:1px;opacity:0;padding:0;pointer-events:none}
+  .record{border:1px solid var(--line);border-radius:8px;background:#191c19;min-width:0}
+  .record summary{padding:9px 10px;cursor:pointer;overflow-wrap:anywhere;font-size:12px;font-weight:650}
+  .record[open] summary{border-bottom:1px solid var(--line)}
+  .record-body{padding:10px;display:grid;gap:10px}
+  .record-actions{display:flex;flex-wrap:wrap;gap:5px}
+  .record-actions .delete{margin-left:auto;color:#ffc0b2}
+  .subsection{display:grid;gap:7px;min-width:0}
+  .subsection+.subsection{margin-top:4px;padding-top:13px;border-top:1px solid var(--line)}
+  .empty{padding:10px 0}
+  .save-tools{border-top:1px solid var(--line);padding:10px 19px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .save-tools .footnote{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}
+  .preview{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--stage)}
+  .preview-top{min-height:50px;padding:7px 18px;background:#191b19;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .preview-top h2{font-size:13px;display:flex;align-items:center;gap:8px}
+  .live{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:0;white-space:nowrap}
+  .controls{padding:2px;gap:2px;background:#101210;border:1px solid var(--line);border-radius:7px}
+  .controls button{border:1px solid transparent;border-radius:5px;background:transparent;padding:4px 8px;min-height:27px;color:#adb7ab;font-size:11px}
+  .controls button[aria-pressed=true]{color:var(--text);background:#2b302a;border-color:#414a40}
+  .canvas-area{flex:1;min-height:0;display:flex;justify-content:center;padding:17px 19px 19px;background-image:radial-gradient(#a4ad9d2e 1px,transparent 1px);background-size:16px 16px}
+  .device{width:100%;min-width:0;display:flex;flex-direction:column;border:1px solid #464b45;border-radius:10px;background:#101112;overflow:hidden;box-shadow:0 16px 35px #0005}
+  .device.phone{width:min(100%,406px);border:8px solid #0c0e0c;border-radius:25px}
+  .device-head{display:flex;align-items:center;gap:5px;min-height:31px;padding:0 10px;background:#292d29;border-bottom:1px solid #363b36;color:#ccd3c9;font-size:10px}
+  .device-head i{width:6px;height:6px;background:#626a62;border-radius:50%}
+  .device-head span{margin-left:auto}
+  .phone .device-head{justify-content:center}
+  .phone .device-head i{display:none}
+  .phone .device-head span{margin-left:0}
+  iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#101112}
+  .notice{position:fixed;z-index:4;bottom:17px;right:17px;margin:0;padding:10px 14px;border-radius:7px;background:#e8f1d7;color:#181f15;box-shadow:0 4px 22px #0006;font-size:12px;max-width:calc(100% - 34px)}
+  @media(max-width:850px){
+    .app{height:auto;min-height:100vh}.top{grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding-inline:14px}
+    .status{grid-row:2;grid-column:1/-1;justify-content:flex-start}.studio-name{display:none}
+    .workbench{display:flex;flex-direction:column}.editor{border-right:0}.panel-scroll{max-height:510px}
+    .preview{height:min(76vh,820px);min-height:420px}
+  }
+  @media(max-width:460px){
+    .top{min-height:61px;padding:9px 12px}.identity{gap:5px}.mark{width:23px;height:23px;font-size:9px}
+    .brand{font-size:14px;gap:4px}.brand small{display:none}
+    .actions .btn{min-height:31px;padding-inline:7px;font-size:11px}.actions{gap:4px}
+    .config,.panel{padding-inline:14px}.save-tools{padding-inline:14px}
+    .demo-bar{padding-inline:12px}.preview-top{padding-inline:12px}
+    .canvas-area{padding:9px}.device.phone{border-width:5px;border-radius:16px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="identity">
+      <div class="brand"><span class="mark" aria-hidden="true">CF</span> CineFolio <small>PRO</small></div>
+      <span class="studio-name">作品集编辑器</span>
+    </div>
+    <span class="status" id="save-status" role="status">本机草稿</span>
+    <div class="actions">
+      <button class="btn quiet" id="print" type="button">打印 / A4 PDF</button>
+      <button class="btn primary" id="export" type="button">导出 HTML <span aria-hidden="true">↓</span></button>
+    </div>
+  </header>
+  <p class="demo-bar" id="demo-bar" hidden>公网体验模式 · 导出结果将附带底部轻量标记，购买完整离线版解锁无水印包与教程。<a href="./index.html#pricing">查看购买方案 ↗</a></p>
+  <main class="workbench">
+    <section class="editor" aria-label="编辑面板">
+      <div class="config">
+        <div class="config-head"><h1>编辑作品集</h1><button class="btn quiet compact" id="reset" type="button">重置当前预设</button></div>
+        <label class="field"><span>职业预设</span><select id="preset"></select></label>
+        <div>
+          <span class="field-label" id="theme-label">视觉主题</span>
+          <div class="theme-options" id="themes" role="group" aria-labelledby="theme-label"></div>
+        </div>
+        <div class="filters">
+          <label class="field"><span>点缀色</span><input id="accent" type="color"></label>
+          <label class="field"><span>默认语言</span><select id="language"><option value="zh">简体中文</option><option value="en">English</option></select></label>
+        </div>
+        <div class="switches">
+          <label><input id="availability" type="checkbox"> 求职 / 合作中</label>
+          <label id="watermark-control"><input id="watermark" type="checkbox"> 保留底部标记</label>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="内容分组">
+        <button id="tab-profile" data-tab="profile" role="tab" aria-selected="true" aria-controls="panel" type="button">个人资料</button>
+        <button id="tab-projects" data-tab="projects" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1" type="button">作品集</button>
+        <button id="tab-resume" data-tab="resume" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1" type="button">履历</button>
+        <button id="tab-contact" data-tab="contact" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1" type="button">联系方式</button>
+      </nav>
+      <div class="panel-scroll" id="panel-scroll"><div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-profile"></div></div>
+      <div class="save-tools">
+        <button class="btn quiet compact" id="backup" type="button">导出 JSON 备份</button>
+        <button class="btn quiet compact" id="restore" type="button">导入 JSON 恢复</button>
+        <input class="file-picker" id="import-file" type="file" accept=".json,application/json" hidden>
+        <span class="footnote">编辑在此设备完成</span>
+      </div>
+    </section>
+    <section class="preview" aria-label="预览区">
+      <div class="preview-top">
+        <h2>站点预览 <span class="live">实时</span></h2>
+        <div class="controls" role="group" aria-label="预览尺寸">
+          <button type="button" data-viewport="desktop" aria-pressed="true">桌面端 · 100%</button>
+          <button type="button" data-viewport="phone" aria-pressed="false">手机端 · 390px</button>
+        </div>
+      </div>
+      <div class="canvas-area">
+        <div class="device" id="device">
+          <div class="device-head" aria-hidden="true"><i></i><i></i><i></i><span id="device-label">桌面端</span></div>
+          <iframe id="preview" title="作品集实时预览" allow="clipboard-write"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<p class="notice" id="notice" role="status" hidden></p>
+<script src="./assets/presets.js"></script>
+<script src="./assets/themes.js"></script>
+<script>
+(() => {
+  "use strict";
+  const presets = window.CINEFOLIO_PRESETS;
+  const themes = window.CINEFOLIO_THEMES;
+  const escape = themes.escapeHtml;
+  const $ = id => document.getElementById(id);
+  // The showcase links to ?demo=1. The buyer can open this file directly.
+  const isDemo = new URLSearchParams(location.search).getAll("demo").includes("1") || location.hostname.endsWith("github.io");
+  const draftKey = "cinefolio-studio-v1-" + (isDemo ? "demo" : "offline");
+  const panel = $("panel");
+  const frame = $("preview");
+  const languages = [["zh", "中文"], ["en", "English"]];
+  const personal = [
+    ["name", "姓名"], ["role", "头衔"], ["tagline", "副标语"], ["bio", "个人简介", "textarea"],
+    ["location", "所在城市 / 时区"], ["availabilityText", "状态文案"], ["footerNote", "页脚版权", "textarea"],
+  ];
+  const contacts = [
+    ["email", "邮箱", "email"], ["wechat", "微信号"], ["github", "GitHub 链接", "url"], ["xiaohongshu", "小红书链接", "url"],
+    ["linkedin", "LinkedIn 链接", "url"], ["website", "个人网站", "url"],
+  ];
+  const gradients = [
+    ["墨金", "linear-gradient(135deg,#161925,#74573e,#d6ae72)"],
+    ["暮蓝", "linear-gradient(135deg,#101c35,#4660aa,#97b7f0)"],
+    ["松绿", "linear-gradient(135deg,#162624,#4c8e78,#a9d1ad)"],
+    ["暖纸", "linear-gradient(135deg,#f2e9d6,#c29565)"],
+    ["灰紫", "linear-gradient(135deg,#261a31,#765b88,#b9abc9)"],
+  ];
+  const bilingual = (key, label, type) => [[key + "Zh", label + "（中文）", type], [key + "En", label + "（English）", type]];
+  const collections = {
+    metrics: { title: "关键指标", item: "指标", heading: ["value", "labelZh", "labelEn"], fields: [["value", "数值"], ...bilingual("label", "说明")] },
+    projects: {
+      title: "作品集项目", item: "项目", heading: ["titleZh", "titleEn"], fields: [
+        ...bilingual("title", "标题"), ["year", "年份"], ["link", "项目链接", "url"], ...bilingual("category", "分类"),
+        ...bilingual("summary", "摘要", "textarea"), ...bilingual("detail", "详情", "textarea"), ...bilingual("impact", "量化成果", "textarea"),
+        ["tags", "标签（用逗号分隔）", "list"], ["coverGradient", "备用封面渐变", "gradient"],
+      ],
+    },
+    experience: { title: "工作经历", item: "经历", heading: ["titleZh", "titleEn"], fields: [["period", "时间"], ...bilingual("org", "机构"), ...bilingual("title", "职位"), ...bilingual("desc", "工作内容", "textarea")] },
+    education: { title: "教育背景", item: "教育记录", heading: ["schoolZh", "schoolEn"], fields: [["period", "时间"], ...bilingual("school", "学校"), ...bilingual("degree", "学历 / 专业")] },
+    skills: { title: "技能分组", item: "技能组", heading: ["groupZh", "groupEn"], fields: [...bilingual("group", "分组"), ["items", "技能（用逗号分隔）", "list"]] },
+  };
+  const imageJobs = new WeakMap();
+  let presetId = presets[0].id;
+  let profile = clonePreset();
+  let activeTab = "profile";
+  let draftTimer;
+  let previewTimer;
+  let noticeTimer;
+  let previewReady = Promise.resolve();
+  let finishPreview;
+  let previewRevision = 0;
+  let dataRevision = 0;
+  let restoreMessage;
+
+  function currentPreset() {
+    return presets.find(preset => preset.id === presetId);
+  }
+
+  function clonePreset() {
+    return JSON.parse(JSON.stringify(currentPreset().data));
+  }
+
+  function newId() {
+    return globalThis.crypto?.randomUUID?.() || "project-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+  }
+
+  function record(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function text(value, fallback = "") {
+    return typeof value === "string" ? value : fallback;
+  }
+
+  function image(value) {
+    return /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|ico|x-icon|svg\+xml)(?:;charset=[a-z0-9-]+)?(?:;base64)?,\S+$/i.test(text(value)) ? value : "";
+  }
+
+  function normalizeRow(type, value, fallbackId = "") {
+    const row = {};
+    for (const [key, , kind] of collections[type].fields) {
+      row[key] = kind === "list" ? (Array.isArray(value[key]) ? value[key].filter(entry => typeof entry === "string") : []) : text(value[key]);
+    }
+    if (type === "projects") {
+      row.id = text(value.id) || fallbackId || newId();
+      row.coverDataUrl = image(value.coverDataUrl);
+      row.coverGradient ||= gradients[0][1];
+    }
+    return row;
+  }
+
+  function decodeDraft(value) {
+    if (!record(value)) throw new Error("备份内容需要是 JSON 对象。");
+    if ("version" in value && value.version !== 1) throw new Error("这份备份使用了当前编辑器不支持的版本。");
+    const source = value.profile ?? value;
+    const theme = themes.list.find(entry => entry.id === source?.theme);
+    if (!record(source) || !record(source.name) || !Array.isArray(source.projects) || !theme) {
+      throw new Error("请选择由 CineFolio 导出的 JSON 备份。");
+    }
+    const matchedPreset = presets.find(entry => entry.id === value.presetId)
+      || presets.find(entry => entry.data.name.zh === source.name.zh && entry.data.name.en === source.name.en)
+      || presets.find(entry => entry.recommendedTheme === theme.id);
+    const next = {
+      theme: theme.id,
+      defaultLang: source.defaultLang === "en" ? "en" : "zh",
+      accentColor: /^#[\da-f]{6}$/i.test(text(source.accentColor)) ? source.accentColor : theme.defaultAccent,
+      avatarDataUrl: image(source.avatarDataUrl),
+      availableForWork: source.availableForWork === true,
+      watermarkEnabled: source.watermarkEnabled === true,
+      contact: Object.fromEntries(contacts.map(([key]) => [key, text(source.contact?.[key])])),
+    };
+    for (const [key] of personal) next[key] = { zh: text(source[key]?.zh), en: text(source[key]?.en) };
+    for (const key of Object.keys(collections)) {
+      next[key] = Array.isArray(source[key]) ? source[key].filter(record).map(value => normalizeRow(key, value)) : [];
+    }
+    return { presetId: matchedPreset.id, profile: next };
+  }
+
+  function backupData() {
+    return JSON.stringify({ version: 1, presetId, profile }, null, 2);
+  }
+
+  function status(message, warning = false) {
+    $("save-status").textContent = message;
+    $("save-status").toggleAttribute("data-warning", warning);
+  }
+
+  function notify(message) {
+    clearTimeout(noticeTimer);
+    const notice = $("notice");
+    notice.textContent = message;
+    notice.hidden = false;
+    noticeTimer = setTimeout(() => { notice.hidden = true; }, 4200);
+  }
+
+  function restoreLocalDraft() {
+    try {
+      const saved = window.localStorage.getItem(draftKey);
+      if (!saved) return;
+      const result = decodeDraft(JSON.parse(saved));
+      presetId = result.presetId;
+      profile = result.profile;
+      status("已恢复本机草稿");
+    } catch {
+      status("无法恢复本机草稿", true);
+      restoreMessage = "若有 JSON 备份，可从底部导入恢复。";
+    }
+  }
+
+  function saveDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = undefined;
+    try {
+      window.localStorage.setItem(draftKey, backupData());
+      status("草稿已保存到本机");
+    } catch {
+      status("自动保存受限，请导出 JSON", true);
+    }
+  }
+
+  function renderedHtml() {
+    return window.CINEFOLIO_THEMES.renderStandaloneHtml(profile, { forceWatermark: isDemo });
+  }
+
+  function refreshPreview() {
+    clearTimeout(previewTimer);
+    previewTimer = undefined;
+    let scrollTop = 0;
+    try { scrollTop = frame.contentDocument?.scrollingElement?.scrollTop || 0; } catch {}
+    finishPreview?.();
+    const revision = ++previewRevision;
+    previewReady = new Promise(resolve => {
+      const onLoad = () => {
+        const doc = frame.contentDocument;
+        if (doc?.URL !== "about:srcdoc" || doc.documentElement.dataset.revision !== String(revision)) return;
+        if (scrollTop) doc.scrollingElement.scrollTop = scrollTop;
+        complete();
+      };
+      const complete = () => {
+        clearTimeout(timeout);
+        frame.removeEventListener("load", onLoad);
+        if (finishPreview === complete) finishPreview = undefined;
+        resolve();
+      };
+      const timeout = setTimeout(complete, 3000);
+      finishPreview = complete;
+      frame.addEventListener("load", onLoad);
+    });
+    frame.srcdoc = renderedHtml().replace("<html ", '<html data-revision="' + revision + '" ');
+  }
+
+  function changed() {
+    dataRevision++;
+    clearTimeout(draftTimer);
+    clearTimeout(previewTimer);
+    status("正在保存草稿…");
+    draftTimer = setTimeout(saveDraft, 350);
+    previewTimer = setTimeout(refreshPreview, 115);
+  }
+
+  function field(path, label, value, kind = "text", full = false) {
+    const attr = 'data-field="' + escape(path) + '"';
+    let control;
+    if (kind === "textarea") {
+      control = '<textarea rows="2" ' + attr + '>' + escape(value) + '</textarea>';
+    } else if (kind === "gradient") {
+      const isCustom = !gradients.some(([, css]) => css === value);
+      const choices = isCustom ? [["现有渐变", value], ...gradients] : gradients;
+      control = '<select ' + attr + '>' + choices.map(([name, css]) => '<option value="' + escape(css) + '"' +
+        (css === value ? " selected" : "") + '>' + escape(name) + '</option>').join("") + '</select>';
+    } else {
+      const visible = kind === "list" ? value.join(", ") : value;
+      control = '<input type="' + (kind === "list" ? "text" : kind) + '" value="' + escape(visible) + '" ' + attr + '>';
+    }
+    return '<label class="field' + (full ? " full" : "") + '"><span>' + escape(label) + '</span>' + control + '</label>';
+  }
+
+  function mediaRow(type, row, value) {
+    const avatar = type === "avatar";
+    const label = avatar ? "头像" : "项目封面";
+    const thumbnail = image(value) ? '<img alt="" src="' + escape(value) + '">' : '<span aria-hidden="true">—</span>';
+    return '<div class="image-row" data-media="' + type + '" data-row="' + row + '">' +
+      '<span class="thumb">' + thumbnail + '</span><div class="image-controls"><span class="field-label">' + label + '</span>' +
+      '<button class="btn quiet compact" type="button" data-action="choose-image">上传图片</button>' +
+      '<button class="btn quiet compact" type="button" data-action="clear-image"' + (avatar && !value ? " disabled" : "") + '>恢复默认</button>' +
+      '<input class="file-picker" type="file" accept="image/*" aria-label="上传' + label + '" hidden></div></div>';
+  }
+
+  function titleFor(type, entry, index) {
+    const info = collections[type];
+    return info.heading.map(key => entry[key]).find(value => value.trim()) || info.item + " " + (index + 1);
+  }
+
+  function collection(type, open) {
+    const info = collections[type];
+    const cards = profile[type].map((entry, index) => {
+      const key = type + "." + index;
+      const fields = info.fields.map(([name, label, kind]) => field(key + "." + name, label, entry[name], kind, ["list", "gradient"].includes(kind))).join("");
+      const order = type !== "projects" ? "" :
+        '<button class="btn quiet compact" type="button" data-action="up"' + (index === 0 ? " disabled" : "") + '>上移</button>' +
+        '<button class="btn quiet compact" type="button" data-action="down"' + (index === profile[type].length - 1 ? " disabled" : "") + '>下移</button>';
+      const artwork = type === "projects" ? mediaRow("cover", index, entry.coverDataUrl) : "";
+      return '<details class="record" data-entry="' + key + '"' + (open.has(key) ? " open" : "") + '><summary>' +
+        escape(titleFor(type, entry, index)) + '</summary><div class="record-body">' + artwork +
+        '<div class="field-grid">' + fields + '</div><div class="record-actions">' + order +
+        '<button class="btn quiet compact delete" type="button" data-action="remove">删除' + info.item + '</button></div></div></details>';
+    });
+    return '<section class="subsection"><div class="form-head"><h3>' + info.title + '</h3>' +
+      '<button class="btn quiet compact" type="button" data-add="' + type + '">＋ 添加' + info.item + '</button></div>' +
+      (cards.join("") || '<p class="empty">还没有' + info.item + '。</p>') + '</section>';
+  }
+
+  function openedRows() {
+    return new Set([...panel.querySelectorAll("details[open]")].map(node => node.dataset.entry));
+  }
+
+  function renderPanel(open = new Set()) {
+    if (activeTab === "profile") {
+      const fields = personal.flatMap(([key, label, kind]) => languages.map(([lang, name]) =>
+        field(key + "." + lang, label + "（" + name + "）", profile[key][lang], kind))).join("");
+      panel.innerHTML = '<h2>个人资料</h2>' + mediaRow("avatar", 0, profile.avatarDataUrl) +
+        '<div class="field-grid">' + fields + '</div>' + collection("metrics", open);
+    } else if (activeTab === "projects") {
+      panel.innerHTML = collection("projects", open);
+    } else if (activeTab === "resume") {
+      panel.innerHTML = ["experience", "education", "skills"].map(type => collection(type, open)).join("");
+    } else {
+      panel.innerHTML = '<h2>联系方式</h2><p>链接请包含 https://。留空会从作品集隐藏此项。</p><div class="field-grid">' +
+        contacts.map(([key, label, kind]) => field("contact." + key, label, profile.contact[key], kind, true)).join("") + '</div>';
+    }
+  }
+
+  function syncControls() {
+    $("preset").value = presetId;
+    $("accent").value = profile.accentColor;
+    $("language").value = profile.defaultLang;
+    $("availability").checked = profile.availableForWork;
+    $("watermark").checked = profile.watermarkEnabled;
+    document.querySelectorAll("[data-theme-choice]").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === profile.theme)));
+  }
+
+  function loadPreset(id) {
+    presetId = id;
+    profile = clonePreset();
+    syncControls();
+    renderPanel();
+    $("panel-scroll").scrollTop = 0;
+    changed();
+  }
+
+  function selectTab(tab) {
+    activeTab = tab.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(button => {
+      const active = button === tab;
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    panel.setAttribute("aria-labelledby", tab.id);
+    renderPanel();
+    $("panel-scroll").scrollTop = 0;
+  }
+
+  function previewSize(button) {
+    const phone = button.dataset.viewport === "phone";
+    document.querySelectorAll("[data-viewport]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    $("device").classList.toggle("phone", phone);
+    $("device-label").textContent = phone ? "手机端 · 最高 390px" : "桌面端 · 100%";
+  }
+
+  function download(name, type, contents) {
+    const objectUrl = URL.createObjectURL(new Blob([contents], { type }));
+    const anchor = document.createElement("a");
+    anchor.href = objectUrl;
+    anchor.download = name;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+  }
+
+  async function compressImage(file, maxSide) {
+    const url = URL.createObjectURL(file);
+    try {
+      const bitmap = new Image();
+      bitmap.src = url;
+      await bitmap.decode();
+      const scale = Math.min(1, maxSide / Math.max(bitmap.naturalWidth, bitmap.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.naturalHeight * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const webp = canvas.toDataURL("image/webp", 0.8);
+      if (webp.startsWith("data:image/webp;base64,")) return webp;
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = "#eeeae2";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.79);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function mediaTarget(row) {
+    const avatar = row.dataset.media === "avatar";
+    const index = Number(row.dataset.row);
+    return avatar ? { owner: profile, key: "avatarDataUrl", maxSide: 320 } :
+      { owner: profile.projects[index], key: "coverDataUrl", maxSide: 960 };
+  }
+
+  function refreshMedia(owner, key) {
+    const avatar = key === "avatarDataUrl";
+    const index = avatar ? 0 : profile.projects.indexOf(owner);
+    const row = panel.querySelector('[data-media="' + (avatar ? "avatar" : "cover") + '"][data-row="' + index + '"]');
+    if (row) row.outerHTML = mediaRow(row.dataset.media, index, owner[key]);
+    changed();
+  }
+
+  function restoreImage(row) {
+    const { owner, key } = mediaTarget(row);
+    if (!owner) return;
+    imageJobs.delete(owner);
+    owner[key] = key === "avatarDataUrl" ? currentPreset().data.avatarDataUrl :
+      currentPreset().data.projects.find(project => project.id === owner.id)?.coverDataUrl || "";
+    refreshMedia(owner, key);
+  }
+
+  async function handleImage(input) {
+    const row = input.closest("[data-media]");
+    const { owner, key, maxSide } = mediaTarget(row);
+    const file = input.files[0];
+    input.value = "";
+    if (!file || !owner) return;
+    const ownerProfile = profile;
+    const token = {};
+    imageJobs.set(owner, token);
+    const stillCurrent = () => profile === ownerProfile && imageJobs.get(owner) === token &&
+      (owner === profile || profile.projects.includes(owner));
+    try {
+      const encoded = await compressImage(file, maxSide);
+      if (!stillCurrent()) return;
+      owner[key] = encoded;
+      refreshMedia(owner, key);
+      notify("已压缩图片并更新预览");
+    } catch {
+      if (stillCurrent()) notify("无法读取此图片，请改用 JPG、PNG 或 WebP。");
+    }
+  }
+
+  $("preset").innerHTML = presets.map(preset => '<option value="' + escape(preset.id) + '">' + escape(preset.labelZh) + '</option>').join("");
+  $("themes").innerHTML = themes.list.map(theme => '<button class="theme-choice" type="button" data-theme-choice="' + escape(theme.id) +
+    '" aria-pressed="false" title="' + escape(theme.summaryZh) + '">' + escape(theme.nameEn) + '</button>').join("");
+  $("demo-bar").hidden = !isDemo;
+  $("watermark-control").hidden = isDemo;
+  restoreLocalDraft();
+  syncControls();
+  renderPanel();
+  refreshPreview();
+  if (restoreMessage) notify(restoreMessage);
+
+  $("preset").addEventListener("change", event => loadPreset(event.target.value));
+  $("reset").addEventListener("click", () => {
+    if (window.confirm("恢复当前职业预设？当前内容会被替换。")) loadPreset(presetId);
+  });
+
+  $("themes").addEventListener("click", event => {
+    const button = event.target.closest("[data-theme-choice]");
+    if (!button || profile.theme === button.dataset.themeChoice) return;
+    profile.theme = button.dataset.themeChoice;
+    profile.accentColor = themes.list.find(theme => theme.id === profile.theme).defaultAccent;
+    syncControls();
+    changed();
+  });
+
+  for (const [id, key] of [["accent", "accentColor"], ["language", "defaultLang"], ["availability", "availableForWork"], ["watermark", "watermarkEnabled"]]) {
+    $(id).addEventListener("input", event => {
+      const control = event.target;
+      profile[key] = control.type === "checkbox" ? control.checked : control.value;
+      changed();
+    });
+  }
+
+  const tabs = [...document.querySelectorAll("[data-tab]")];
+  for (const tab of tabs) tab.addEventListener("click", () => selectTab(tab));
+  document.querySelector(".tabs").addEventListener("keydown", event => {
+    const offset = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (offset === undefined && !["Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const index = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
+      (tabs.indexOf(document.activeElement) + offset + tabs.length) % tabs.length;
+    tabs[index].focus();
+    selectTab(tabs[index]);
+  });
+  document.querySelectorAll("[data-viewport]").forEach(button => button.addEventListener("click", () => previewSize(button)));
+
+  panel.addEventListener("input", event => {
+    const control = event.target;
+    if (!control.dataset.field) return;
+    const [type, index, fieldKey] = control.dataset.field.split(".");
+    const owner = fieldKey ? profile[type][Number(index)] : profile[type];
+    const key = fieldKey || index;
+    const kind = fieldKey && collections[type].fields.find(([name]) => name === key)?.[2];
+    owner[key] = kind === "list" ? control.value.split(/[,，]/).map(value => value.trim()).filter(Boolean) : control.value;
+    if (fieldKey && collections[type].heading.includes(key)) {
+      control.closest(".record").querySelector("summary").textContent = titleFor(type, owner, Number(index));
+    }
+    changed();
+  });
+
+  panel.addEventListener("change", event => {
+    if (event.target.type === "file") void handleImage(event.target);
+  });
+
+  panel.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const action = button.dataset.action;
+    const media = button.closest("[data-media]");
+    if (action === "choose-image") {
+      media.querySelector("input").click();
+      return;
+    }
+    if (action === "clear-image") {
+      restoreImage(media);
+      return;
+    }
+    const open = openedRows();
+    const add = button.dataset.add;
+    if (add) {
+      const index = profile[add].push(normalizeRow(add, {})) - 1;
+      const key = add + "." + index;
+      open.add(key);
+      renderPanel(open);
+      panel.querySelector('[data-entry="' + key + '"] [data-field]').focus();
+      changed();
+      return;
+    }
+    const entry = button.closest("[data-entry]");
+    if (!entry) return;
+    const [type, index] = entry.dataset.entry.split(".");
+    const list = profile[type];
+    const current = Number(index);
+    if (action === "remove") {
+      if (!window.confirm("删除此" + collections[type].item + "？")) return;
+      list.splice(current, 1);
+      for (let i = current; i <= list.length; i++) {
+        const key = type + "." + i;
+        open.delete(key);
+        if (open.has(type + "." + (i + 1))) open.add(key);
+      }
+    } else {
+      const next = current + (action === "up" ? -1 : 1);
+      if (next < 0 || next >= list.length) return;
+      [list[current], list[next]] = [list[next], list[current]];
+      const target = type + "." + next;
+      const targetWasOpen = open.delete(target);
+      open.add(target);
+      open.delete(entry.dataset.entry);
+      if (targetWasOpen) open.add(entry.dataset.entry);
+      renderPanel(open);
+      panel.querySelector('[data-entry="' + target + '"] summary').focus();
+      changed();
+      return;
+    }
+    renderPanel(open);
+    panel.querySelector('[data-add="' + type + '"]').focus();
+    changed();
+  });
+
+  $("export").addEventListener("click", () => {
+    download("index.html", "text/html;charset=utf-8", renderedHtml());
+    notify(isDemo ? "已开始下载 HTML，含体验版底部标记" : "已开始下载独立 HTML");
+  });
+  $("print").addEventListener("click", async () => {
+    do {
+      if (previewTimer !== undefined) refreshPreview();
+      const expected = previewReady;
+      await expected;
+      if (expected === previewReady && previewTimer === undefined) break;
+    } while (true);
+    const printWindow = frame.contentWindow;
+    if (frame.contentDocument?.documentElement?.dataset.revision !== String(previewRevision) || !frame.contentDocument.getElementById("portfolio")?.children.length) {
+      notify("预览尚未就绪，请稍后重试打印。");
+      return;
+    }
+    printWindow.focus();
+    printWindow.print();
+  });
+  $("backup").addEventListener("click", () => {
+    download("CineFolio-草稿.json", "application/json;charset=utf-8", backupData());
+    notify("已开始下载 JSON 备份");
+  });
+  $("restore").addEventListener("click", () => $("import-file").click());
+  $("import-file").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    const revision = dataRevision;
+    try {
+      const result = decodeDraft(JSON.parse(await file.text()));
+      if (revision !== dataRevision) {
+        notify("读取期间草稿发生了变化，请重新选择备份。");
+        return;
+      }
+      if (!window.confirm("用此 JSON 备份替换当前草稿？")) return;
+      presetId = result.presetId;
+      profile = result.profile;
+      syncControls();
+      renderPanel();
+      changed();
+      saveDraft();
+      notify("已恢复 JSON 备份");
+    } catch (error) {
+      notify(error instanceof SyntaxError ? "这份文件不是有效的 JSON 备份。" : error.message);
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    if (draftTimer !== undefined) saveDraft();
+  });
+})();
+</script>
+</body>
+</html>
